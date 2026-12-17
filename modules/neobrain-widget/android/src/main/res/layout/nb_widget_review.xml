@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Relecture et écoute : Écouter/Pause, durée, Recommencer, Effacer, Envoyer. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:layout_width="match_parent"
-  android:layout_height="match_parent"
+  android:layout_height="match_parent">
+<LinearLayout
+  android:layout_width="match_parent"
+  android:layout_height="60dp"
+  android:layout_gravity="center_vertical"
   android:background="@drawable/nb_bg_bar"
   android:gravity="center_vertical"
   android:orientation="horizontal"
@@ -103,3 +107,4 @@
       android:src="@drawable/nb_ic_arrow" />
   </LinearLayout>
 </LinearLayout>
+</FrameLayout>

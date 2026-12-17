@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Vocal pas envoyé : il reste sur le téléphone. Effacer ou Réessayer. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:layout_width="match_parent"
-  android:layout_height="match_parent"
+  android:layout_height="match_parent">
+<LinearLayout
+  android:layout_width="match_parent"
+  android:layout_height="60dp"
+  android:layout_gravity="center_vertical"
   android:background="@drawable/nb_bg_bar"
   android:gravity="center_vertical"
   android:orientation="horizontal"
@@ -62,3 +66,4 @@
     android:textSize="15sp"
     android:textStyle="bold" />
 </LinearLayout>
+</FrameLayout>

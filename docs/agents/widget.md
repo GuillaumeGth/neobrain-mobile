@@ -6,7 +6,8 @@ https://claude.ai/artifact/UbfPq8PPVNkABHSXL1jHTw. Tout changement visible repas
 ## Android : module natif `modules/neobrain-widget/`
 
 Module Expo local (autolinké depuis `modules/`), en Kotlin. Une **barre façon recherche Google**,
-4×1 cases, redimensionnable en largeur. Le vocal se fait entièrement dans la barre, sans ouvrir
+4×1 cases, redimensionnable en largeur. La barre a une hauteur fixe de 60 dp, en pilule, centrée dans la
+case (sinon elle prend toute la hauteur de la case et ressemble à un rectangle). Le vocal se fait entièrement dans la barre, sans ouvrir
 l'appli ; le texte s'écrit dans une carte par-dessus l'accueil (un widget ne peut pas contenir de
 champ de texte) ; la photo ouvre l'appli.
 
