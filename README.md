@@ -1,7 +1,12 @@
 # NeoBrain mobile
 
-Appli de saisie rapide pour [NeoBrain](https://github.com/GuillaumeGth/second-brain) : un widget
-d'accueil Android en forme de barre pour ajouter un souvenir **vocal**, **photo** ou **texte**.
+Appli mobile de [NeoBrain](https://github.com/GuillaumeGth/second-brain). **L'appli sert à lire**
+ton second cerveau, par un chat ; **le widget sert à ajouter** un souvenir **vocal**, **photo** ou
+**texte**, depuis une barre sur l'écran d'accueil Android.
+
+- **Chat** : le même que sur le site (mêmes réponses, mêmes fiches personnes, « hier », « la semaine
+  dernière »…). Les sources sont repliées sous la réponse ; une source ouvre le souvenir (vocal à
+  écouter, photos). La conversation est gardée entre deux ouvertures ; on l'efface dans les réglages.
 
 - **Vocal** : le micro du widget enregistre directement depuis l'accueil, sans ouvrir l'appli.
   « Arrêter » passe la barre en relecture : écouter, Recommencer, Effacer ou Envoyer. Rien ne part
@@ -10,8 +15,8 @@ d'accueil Android en forme de barre pour ajouter un souvenir **vocal**, **photo*
 - **Texte** : taper dans la barre ouvre une carte par-dessus l'accueil ; le brouillon est gardé si
   on annule.
 
-Première fois : ouvrir l'appli pour se connecter, puis autoriser le micro (un premier vocal depuis
-l'appli le demande).
+Première fois : ouvrir l'appli pour se connecter, puis toucher le micro du widget (il ouvre l'appli
+une fois pour demander l'accès au micro).
 
 Connexion par OAuth au MCP de NeoBrain ; les jetons restent dans le coffre du téléphone.
 

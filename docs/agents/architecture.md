@@ -1,44 +1,47 @@
 # Écrans et parcours
 
-L'appli n'a que de la **saisie** : pas de lecture des souvenirs, pas de recherche (c'est le rôle de
-l'appli web et du chat).
+Partage des rôles (décision de Guillaume, 17 déc. 2026) : **l'appli sert à lire le brain**, par un
+chat ; **le widget sert à ajouter** (vocal, texte, photo). Pas de graphe sur mobile.
 
 ## Écrans (`src/app/`, expo-router)
 
 | Route | Lien profond | Rôle |
 |---|---|---|
-| `/` (`index.tsx`) | `neobrain://` | Connexion à NeoBrain si besoin ; sinon une barre comme le widget (texte, photo, vocal), la confirmation « envoyé » (paramètre `sent`) et la déconnexion |
-| `/vocal` | `neobrain://vocal` | Lance l'enregistrement dès l'ouverture (mono, 64 kb/s). « Arrêter » ouvre la **relecture** |
-| `/photo` | `neobrain://photo` | Ouvre l'appareil photo à l'ouverture ; galerie possible, jusqu'à 10 photos, une note facultative |
-| `/texte` | `neobrain://texte` | Champ multiligne avec le clavier ouvert ; raccourcis vers micro et photo |
+| `/` (`index.tsx`) | `neobrain://` | Connexion si besoin ; sinon le **chat** avec le brain (suggestions au démarrage, sources repliées sous chaque réponse, roue dentée vers les réglages). Paramètre `sent=photo` : courte confirmation après un envoi photo |
+| `/souvenir/[id]` | | Un souvenir ouvert depuis une source : date de contexte et heure de saisie, vocal à écouter, photos, texte, personnes/lieux/étiquettes |
+| `/reglages` | | Effacer la conversation, se déconnecter |
+| `/photo` | `neobrain://photo` | Ouvert par l'appareil photo du widget : appareil photo, galerie, jusqu'à 10 photos, une note facultative |
+| `/vocal` | `neobrain://vocal` | Ouvert par le widget quand le micro n'est pas encore autorisé : demande l'accès, rafraîchit le widget, revient au chat. Plus d'enregistrement dans l'appli |
 | `/oauth` | `neobrain://oauth` | Retour de la page de consentement ; redirige vers `/` |
 
-## Le vocal, étape par étape
+## Le chat (`src/lib/chat.ts`)
 
-1. Enregistrement (`expo-audio`, `useAudioRecorder`). L'enregistrement continue écran verrouillé
-   (`allowsBackgroundRecording`, plugin `enableBackgroundRecording`).
-2. **Arrêter** → écran de relecture : lecture du vocal, **Recommencer** (efface et relance),
-   **Effacer** (supprime le fichier et revient), **Envoyer à NeoBrain**.
-3. Seul **Envoyer** appelle `sendVoice` (`src/lib/send.ts`). En cas d'erreur, le fichier local est
-   gardé pour réessayer ; après un envoi réussi, il est supprimé.
+- **Même logique que le chat du site** : l'outil MCP `ask` appelle `ask()` de `brain/ask.ts`
+  (recherche, fiches personnes, dates relatives, ton). Seule l'interface est refaite.
+- Chaque question part avec les **4 derniers échanges** (`chatHistory`, comme `web/src/lib/ask.ts`)
+  et les renvois `[n]` sont retirés (`stripRefs`). Une question n'est **jamais** enregistrée comme
+  souvenir.
+- La conversation est **gardée entre deux ouvertures** dans `Paths.document/chat.json` (50 derniers
+  échanges, aucun jeton). Effacée depuis les réglages et à la déconnexion.
+- Une source ouvre `/souvenir/[id]`, qui appelle `get_memory { id, media: true }` : les photos et le
+  vocal arrivent par des adresses signées (10 min), lues par `Image` et `expo-audio`.
 
-Cette relecture est une décision de Guillaume (17 déc. 2026) : **aucun envoi automatique**.
-Le widget fait le même parcours sans ouvrir l'appli (voir [widget.md](widget.md)) ; l'écran
-`/vocal` reste pour l'appli et pour demander l'accès au micro la première fois.
+## Ajouter un souvenir
 
-`/photo` accepte une note en paramètre (`neobrain://photo?note=…`), envoyée par la carte texte du
-widget quand on passe à la photo.
+Tout se fait dans le widget (voir [widget.md](widget.md)) : vocal avec relecture et **aucun envoi
+automatique**, carte texte, photo (qui ouvre `/photo`). `/photo` accepte une note en paramètre
+(`neobrain://photo?note=…`), envoyée par la carte texte du widget quand on passe à la photo.
 
 Les écrans laissent la place aux barres système (Android bord à bord) avec
-`useSafeAreaInsets` (`Screen` dans `src/components/ui.tsx`, et `texte.tsx`).
+`useSafeAreaInsets` (`Screen` dans `src/components/ui.tsx`, et les écrans chat et souvenir).
 
 ## Envois (`src/lib/send.ts`)
 
 | Fonction | Outils MCP appelés |
 |---|---|
-| `sendVoice(uri)` | `request_voice_upload` → PUT du fichier → `add_voice { upload_path, extract: true }` |
+| `sendVoice(uri)` | `request_voice_upload` → PUT du fichier → `add_voice { upload_path, extract: true }` (tâche du widget) |
 | `sendPhotos(uris, note)` | par photo `request_photo_upload` → PUT ; la 1re `add_photo`, les suivantes `attach_photo` |
-| `sendText(content)` | `add_memory { content, source: "text", extract: true }` |
+| `sendText(content)` | `add_memory { content, source: "text", extract: true }` (carte texte du widget) |
 
 Les PUT passent par `File.upload` d'`expo-file-system` (contenu binaire, en-têtes renvoyés par le
 serveur). Détails des outils : [neobrain-mcp.md](neobrain-mcp.md).
@@ -47,4 +50,4 @@ serveur). Détails des outils : [neobrain-mcp.md](neobrain-mcp.md).
 
 - File d'attente hors ligne (envoyer plus tard sans réseau).
 - Widget iOS (WidgetKit, en Swift) : voir [widget.md](widget.md).
-- Brouillon texte côté appli (seule la carte du widget garde un brouillon).
+- Poser une question à la voix dans le chat (écarté pour l'instant).

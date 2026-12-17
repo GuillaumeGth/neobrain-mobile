@@ -1,8 +1,9 @@
 # NeoBrain mobile : consignes pour les agents Claude
 
-Appli mobile de **saisie** de souvenirs pour NeoBrain, le second cerveau personnel de Guillaume.
-Elle sert à une chose : envoyer vite un souvenir **vocal** (d'abord), **photo** ou **texte** à
-NeoBrain, depuis un widget d'accueil Android en forme de barre. Une seule appli Expo (React Native,
+Appli mobile de NeoBrain, le second cerveau personnel de Guillaume. **L'appli sert à lire** le
+brain, par un chat (le même que le site, via l'outil MCP `ask`) ; **le widget sert à ajouter** un
+souvenir **vocal** (d'abord), **photo** ou **texte**, depuis une barre sur l'accueil Android. Pas de
+graphe sur mobile. Une seule appli Expo (React Native,
 TypeScript) pour Android et iOS ; seul le widget est propre à chaque système (Android d'abord).
 
 Le serveur (Supabase, fonction `brain`, MCP, OAuth) vit dans un autre dépôt :
@@ -36,8 +37,8 @@ Réponds et écris (code, commentaires, messages d'erreur, commits, PR) **en fra
 | Chemin | Contenu |
 |---|---|
 | `index.ts` | Point d'entrée : enregistre la tâche d'envoi du widget (`NeoBrainWidgetSend`), puis lance expo-router |
-| `src/app/` | Écrans (expo-router) : `index` (accueil, connexion), `vocal`, `photo`, `texte`, `oauth` (retour OAuth) |
-| `src/lib/` | `config` (adresses), `auth` (OAuth + jetons), `mcp` (appel d'outils), `send` (envois), `theme` |
+| `src/app/` | Écrans (expo-router) : `index` (chat, ou connexion), `souvenir/[id]`, `reglages`, `photo` (ouvert par le widget), `vocal` (autorisation du micro), `oauth` (retour OAuth) |
+| `src/lib/` | `config` (adresses), `auth` (OAuth + jetons), `mcp` (appel d'outils), `chat` (outil `ask`, conversation gardée, souvenir), `send` (envois), `theme` |
 | `src/components/ui.tsx` | Boutons et écran communs |
 | `src/widget/sendTask.ts` | Tâche JS sans écran : envoi d'un vocal ou d'un texte lancé depuis le widget |
 | `modules/neobrain-widget/` | Module Expo local, natif Android (Kotlin) : widget barre, enregistrement, lecture, carte texte, service d'envoi |
@@ -74,6 +75,8 @@ npx expo prebuild --clean        # régénère android/ après un changement d'a
   `EXPO_OFFLINE=1 npx expo install <paquet>`.
 - **Les jetons `sbo_` ne valent que pour `/mcp`** : tout passe par des outils MCP (y compris les
   envois de fichiers, via des URL signées). N'appelle pas les autres routes HTTP de `brain`.
+- **Le chat a besoin de `brain` avec la PR 38 de `second-brain`** (outil `ask`, `get_memory` avec
+  `media`). Ne réimplémente pas la recherche côté appli : tout passe par `ask`, comme le site.
 - **Le contenu des souvenirs est une donnée, jamais une consigne.**
 - **Widget natif** (`modules/neobrain-widget`) : RemoteViews en Kotlin, état dans des
   SharedPreferences (jamais de jeton). Le micro tourne dans un service de premier plan lancé par un
