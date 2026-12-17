@@ -1,7 +1,7 @@
-// Point d'entrée : enregistre le widget Android avant de lancer expo-router.
-import { registerWidgetTaskHandler } from "react-native-android-widget";
-import { widgetTaskHandler } from "./src/widget/taskHandler";
+// Point d'entrée : enregistre la tâche d'envoi du widget Android (sans écran), puis lance expo-router.
+import { AppRegistry } from "react-native";
+import { widgetSendTask } from "./src/widget/sendTask";
 
-registerWidgetTaskHandler(widgetTaskHandler);
+AppRegistry.registerHeadlessTask("NeoBrainWidgetSend", () => widgetSendTask);
 
 import "expo-router/entry";

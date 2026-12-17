@@ -7,6 +7,7 @@
 import * as AuthSession from "expo-auth-session";
 import * as SecureStore from "expo-secure-store";
 import * as WebBrowser from "expo-web-browser";
+import { setSignedIn } from "../../modules/neobrain-widget";
 import { CLIENT_NAME, MCP_URL, OAUTH, REDIRECT_URI } from "./config";
 
 WebBrowser.maybeCompleteAuthSession();
@@ -47,6 +48,7 @@ async function save(t: Tokens) {
   await SecureStore.setItemAsync(K.access, t.access_token);
   await SecureStore.setItemAsync(K.accessExp, String(Date.now() + (t.expires_in - 60) * 1000));
   await SecureStore.setItemAsync(K.refresh, t.refresh_token);
+  setSignedIn(true);
 }
 
 async function tokenRequest(form: Record<string, string>): Promise<Tokens> {
@@ -138,6 +140,7 @@ async function signOutLocal() {
   await SecureStore.deleteItemAsync(K.access);
   await SecureStore.deleteItemAsync(K.accessExp);
   await SecureStore.deleteItemAsync(K.refresh);
+  setSignedIn(false);
 }
 
 /** Révoque l'accès côté serveur (au mieux) puis l'efface du téléphone. */

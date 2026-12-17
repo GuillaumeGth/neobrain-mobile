@@ -44,25 +44,7 @@
         }
       ],
       "expo-secure-store",
-      "expo-web-browser",
-      [
-        "react-native-android-widget",
-        {
-          "widgets": [
-            {
-              "name": "NeoBrainBar",
-              "label": "NeoBrain",
-              "description": "Ajouter un souvenir : texte, photo ou vocal",
-              "minWidth": "250dp",
-              "minHeight": "40dp",
-              "targetCellWidth": 4,
-              "targetCellHeight": 1,
-              "resizeMode": "horizontal",
-              "previewImage": "./assets/widget-preview.png"
-            }
-          ]
-        }
-      ]
+      "expo-web-browser"
     ],
     "scheme": "neobrain",
     "backgroundColor": "#03040b",

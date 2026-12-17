@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Enregistrement en cours : point rouge, chrono, onde, Arrêter (mène à la relecture). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/nb_bg_bar"
+  android:gravity="center_vertical"
+  android:orientation="horizontal"
+  android:paddingStart="16dp"
+  android:paddingEnd="6dp">
+
+  <ImageView
+    android:layout_width="10dp"
+    android:layout_height="10dp"
+    android:importantForAccessibility="no"
+    android:src="@drawable/nb_dot_rec" />
+
+  <Chronometer
+    android:id="@+id/nb_chrono"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:fontFeatureSettings="tnum"
+    android:textColor="@color/nb_ink"
+    android:textSize="17sp"
+    android:textStyle="bold" />
+
+  <ImageView
+    android:layout_width="0dp"
+    android:layout_height="28dp"
+    android:layout_marginStart="10dp"
+    android:layout_marginEnd="10dp"
+    android:layout_weight="1"
+    android:importantForAccessibility="no"
+    android:scaleType="fitStart"
+    android:src="@drawable/nb_wave" />
+
+  <LinearLayout
+    android:id="@+id/nb_stop"
+    android:layout_width="wrap_content"
+    android:layout_height="44dp"
+    android:background="@drawable/nb_bg_pill_danger"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="16dp">
+    <ImageView
+      android:layout_width="12dp"
+      android:layout_height="12dp"
+      android:importantForAccessibility="no"
+      android:src="@drawable/nb_ic_stop" />
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="6dp"
+      android:text="Arrêter"
+      android:textColor="@color/nb_on_danger"
+      android:textSize="15sp"
+      android:textStyle="bold" />
+  </LinearLayout>
+</LinearLayout>

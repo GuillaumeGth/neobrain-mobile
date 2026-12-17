@@ -1,0 +1,46 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+  <application>
+    <!-- Le widget barre de l'accueil -->
+    <receiver
+      android:name="expo.modules.neobrainwidget.NeoBrainWidgetProvider"
+      android:exported="false"
+      android:label="NeoBrain">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/nb_widget_info" />
+    </receiver>
+
+    <!-- Effacer un vocal, revenir au repos -->
+    <receiver android:name="expo.modules.neobrainwidget.WidgetActionReceiver" android:exported="false" />
+
+    <!-- Enregistrement et écoute, lancés par un tap sur le widget -->
+    <service
+      android:name="expo.modules.neobrainwidget.VoiceService"
+      android:exported="false"
+      android:foregroundServiceType="microphone|mediaPlayback" />
+
+    <!-- Envoi à NeoBrain : tâche JS sans écran (mêmes outils MCP que l'appli) -->
+    <service
+      android:name="expo.modules.neobrainwidget.SendService"
+      android:exported="false"
+      android:foregroundServiceType="dataSync" />
+
+    <!-- Carte texte par-dessus l'accueil -->
+    <activity
+      android:name="expo.modules.neobrainwidget.TextCardActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:taskAffinity=""
+      android:launchMode="singleTask"
+      android:theme="@style/NbTextCard"
+      android:windowSoftInputMode="stateVisible|adjustResize" />
+  </application>
+</manifest>
