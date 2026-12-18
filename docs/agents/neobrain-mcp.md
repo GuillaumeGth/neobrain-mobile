@@ -37,8 +37,13 @@ Le serveur est la fonction Supabase `brain` du dépôt `GuillaumeGth/second-brai
 | `add_photo` | `{ attachment_path, caption }` | `id` du souvenir |
 | `attach_photo` | `{ memory_id, attachment_path }` | photo ajoutée au souvenir |
 | `add_memory` | `{ content, source: "text", extract: true }` | `id` |
+| `ask` | `{ question, history? }` (≤ 6 échanges `{question, answer}`, l'appli en envoie 4) | `answer`, `citations[{ n, memory_id, occurred_at, created_at, excerpt }]`, `fiches`, `insufficient` |
+| `get_memory` | `{ id, media: true }` | le souvenir, plus `media[{ path, kind: "audio" \| "image" \| "file", url, expires_in_s }]` (adresses de lecture signées, 10 min) |
 
 Les URL d'envoi sont signées et expirent vite : demande-les juste avant le PUT, jamais à l'avance.
 
-Si un outil manque (« Unknown tool »), la fonction `brain` déployée est plus ancienne que la
-PR 37 de `second-brain` (outils vocaux) : il faut la redéployer, avec l'accord de Guillaume.
+Les adresses de lecture de `get_memory` expirent aussi : redemande le souvenir plutôt que de les garder.
+
+Si un outil manque (« Unknown tool »), ou si `get_memory` ne renvoie pas `media`, la fonction
+`brain` déployée est plus ancienne que la PR 37 (outils vocaux) ou la PR 38 (`ask`, médias) de
+`second-brain` : il faut la redéployer, avec l'accord de Guillaume.

@@ -1,0 +1,103 @@
+// Chat avec le brain : la même logique que le chat du site (outil MCP `ask`, qui appelle
+// brain/ask.ts). Seule l'interface est propre au mobile. Une question n'est jamais enregistrée
+// comme souvenir. La conversation est gardée sur le téléphone (fichier de l'appli, jamais de jeton).
+import { File, Paths } from "expo-file-system";
+import { callTool } from "./mcp";
+
+export type AskCitation = { n: number; memory_id: string; occurred_at: string | null; created_at: string; excerpt: string };
+export type AskFiche = { f: number; person_id: string; name: string };
+export type AskResult = {
+  answer: string;
+  citations: AskCitation[];
+  sources: string[];
+  fiches?: AskFiche[];
+  insufficient: boolean;
+};
+export type Turn = { id: string; question: string; result?: AskResult; error?: string };
+
+/** Retire les renvois [n] du texte (même règle que stripRefs de brain/ask.ts et du site). */
+export function stripRefs(text: string): string {
+  return text.replace(/[ \t\u00a0]*\[\d{1,2}\](?:[ \t\u00a0]*\[\d{1,2}\])*/g, "").trim();
+}
+
+/** Échanges envoyés avec la prochaine question : les 4 derniers qui ont une réponse (comme le site). */
+export function chatHistory(turns: Turn[], max = 4): { question: string; answer: string }[] {
+  return turns
+    .filter((t) => t.question.trim() && t.result)
+    .slice(-max)
+    .map((t) => ({ question: t.question.trim().slice(0, 2000), answer: stripRefs(t.result!.answer).slice(0, 4000) }));
+}
+
+export async function askBrain(question: string, before: Turn[]): Promise<AskResult> {
+  const r = await callTool<AskResult>("ask", { question: question.trim(), history: chatHistory(before) });
+  return { ...r, answer: stripRefs(r.answer ?? ""), citations: r.citations ?? [], sources: r.sources ?? [] };
+}
+
+// --- Conversation gardée entre deux ouvertures -------------------------------------------------
+
+const MAX_KEPT = 50;
+const file = () => new File(Paths.document, "chat.json");
+
+export async function loadTurns(): Promise<Turn[]> {
+  try {
+    const f = file();
+    if (!f.exists) return [];
+    const data = JSON.parse(await f.text());
+    return Array.isArray(data) ? (data as Turn[]).filter((t) => t && typeof t.question === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveTurns(turns: Turn[]) {
+  try {
+    file().write(JSON.stringify(turns.filter((t) => t.result).slice(-MAX_KEPT)));
+  } catch {
+    // pas grave : la conversation repartira de zéro à la prochaine ouverture
+  }
+}
+
+export function clearTurns() {
+  try {
+    const f = file();
+    if (f.exists) f.delete();
+  } catch {
+    // déjà effacée
+  }
+}
+
+// --- Souvenir ouvert depuis une source ---------------------------------------------------------
+
+export type Media = { path: string; kind: "audio" | "image" | "file"; url: string; expires_in_s: number };
+export type Memory = {
+  id: string;
+  content: string;
+  source: string;
+  occurred_at: string | null;
+  created_at: string;
+  people?: string[] | null;
+  places?: string[] | null;
+  tags?: string[] | null;
+  shared?: boolean;
+  media?: Media[];
+};
+
+export async function getMemory(id: string): Promise<Memory> {
+  return await callTool<Memory>("get_memory", { id, media: true });
+}
+
+// --- Dates en français, heure de Paris ----------------------------------------------------------
+
+export function frDate(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
+}
+
+export function frTime(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+}
