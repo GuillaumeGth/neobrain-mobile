@@ -10,7 +10,7 @@ chat ; **le widget sert à ajouter** (vocal, texte, photo). Pas de graphe sur mo
 | `/` (`index.tsx`) | `neobrain://` | Connexion si besoin ; sinon le **chat** avec le brain (suggestions au démarrage, sources repliées sous chaque réponse, roue dentée vers les réglages). Paramètre `sent=photo` : courte confirmation après un envoi photo |
 | `/souvenir/[id]` | | Un souvenir ouvert depuis une source : date de contexte et heure de saisie, vocal à écouter, photos, texte, personnes/lieux/étiquettes |
 | `/reglages` | | Effacer la conversation, se déconnecter |
-| `/photo` | `neobrain://photo` | Ouvert par l'appareil photo du widget : appareil photo, galerie, jusqu'à 10 photos, une note facultative |
+| `/photo` | `neobrain://photo` | Ouvert par l'appareil photo du widget (maquette « Écran photo, v3 »). La photo prend la place, vignettes et « + » (appareil ou galerie) dessous, puis **une seule barre comme celle du chat** : note, micro, flèche d'envoi ronde (grise sans photo). Note écrite OU vocale (le micro n'apparaît que si la note est vide ; le vocal remplace la barre et garde la flèche). Sans photo : tuiles « Appareil photo » et « Galerie ». `KeyboardAvoidingView` (`padding`) pour que le clavier ne cache pas la barre |
 | `/vocal` | `neobrain://vocal` | Ouvert par le widget quand le micro n'est pas encore autorisé : demande l'accès, rafraîchit le widget, revient au chat. Plus d'enregistrement dans l'appli |
 | `/oauth` | `neobrain://oauth` | Retour de la page de consentement ; redirige vers `/` |
 
@@ -35,12 +35,20 @@ automatique**, carte texte, photo (qui ouvre `/photo`). `/photo` accepte une not
 Les écrans laissent la place aux barres système (Android bord à bord) avec
 `useSafeAreaInsets` (`Screen` dans `src/components/ui.tsx`, et les écrans chat et souvenir).
 
+## Vocal partagé (`src/components/VoiceNote.tsx`)
+
+`useVoiceNote()` et `VoiceBar` : le même parcours que le vocal du widget (enregistrement avec point
+rouge, chrono, onde et Arrêter ; relecture avec Écouter, Recommencer, Effacer), mêmes réglages
+(AAC mono 64 kb/s) et même limite (`MAX_VOICE_MS` = `WidgetStore.MAX_RECORDING_MS`, 15 min : garder
+les deux égales). Le composant n'envoie rien : l'écran appelle `sendVoice` sur Envoyer. Règle de
+Guillaume (18 déc. 2026) : un vocal qui accompagne une photo marche comme un vocal envoyé seul.
+
 ## Envois (`src/lib/send.ts`)
 
 | Fonction | Outils MCP appelés |
 |---|---|
 | `sendVoice(uri)` | `request_voice_upload` → PUT du fichier → `add_voice { upload_path, extract: true }` (tâche du widget) |
-| `sendPhotos(uris, note)` | par photo `request_photo_upload` → PUT ; la 1re `add_photo`, les suivantes `attach_photo` |
+| `sendPhotos(uris, note, progress)` | note écrite : par photo `request_photo_upload` → PUT ; la 1re `add_photo`, les suivantes `attach_photo`. Note vocale : d'abord `sendVoice` (le même envoi qu'un vocal seul), puis chaque photo en `attach_photo` sur ce souvenir. `progress` garde ce qui est parti pour qu'un nouvel essai ne recrée pas le souvenir |
 | `sendText(content)` | `add_memory { content, source: "text", extract: true }` (carte texte du widget) |
 
 Les PUT passent par `File.upload` d'`expo-file-system` (contenu binaire, en-têtes renvoyés par le

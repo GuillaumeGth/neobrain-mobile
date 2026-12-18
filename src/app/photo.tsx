@@ -1,26 +1,45 @@
-// Photo : l'appareil photo s'ouvre tout de suite ; on peut ajouter d'autres photos ou piocher dans la galerie,
-// écrire une note facultative, puis Envoyer.
+// Photo (ouvert par l'appareil photo du widget) : l'appareil photo s'ouvre tout de suite ; on peut
+// ajouter d'autres photos ou piocher dans la galerie, puis une note écrite OU vocale, et Envoyer.
+// Maquette : rangée « Écran photo, v3 » (une seule barre en bas, comme le chat). La note vocale suit le même parcours que le vocal du
+// widget (composant VoiceNote) ; rien ne part sans Envoyer.
 import Feather from "@expo/vector-icons/Feather";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { ErrorLine, Pill, Screen } from "../components/ui";
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ErrorLine } from "../components/ui";
+import { useVoiceNote, VoiceBar } from "../components/VoiceNote";
 import { NotSignedIn } from "../lib/auth";
-import { sendPhotos } from "../lib/send";
+import { sendPhotos, type PhotoProgress } from "../lib/send";
 import { C } from "../lib/theme";
 
 const MAX = 10;
 
 export default function Photo() {
+  const insets = useSafeAreaInsets();
   const [photos, setPhotos] = useState<string[]>([]);
   const [selected, setSelected] = useState(0);
   // Une note peut arriver de la carte texte du widget (neobrain://photo?note=…).
   const params = useLocalSearchParams<{ note?: string }>();
   const [note, setNote] = useState(params.note ?? "");
+  const voice = useVoiceNote();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const opened = useRef(false);
+  // Ce qui est déjà parti : un nouvel essai reprend là, sans recréer le souvenir.
+  const progress = useRef<PhotoProgress>({ attached: [] });
 
   function add(uris: string[]) {
     setPhotos((p) => {
@@ -63,11 +82,18 @@ export default function Photo() {
     setSelected(0);
   }
 
+  const recording = voice.phase === "rec";
+  const started = progress.current.memory !== undefined;
+  const canSend = photos.length > 0 && !recording && !sending;
+
   async function send() {
+    if (!canSend) return;
     setSending(true);
     setError(null);
     try {
-      await sendPhotos(photos, note);
+      const withVoice = voice.phase === "review" && voice.uri;
+      await sendPhotos(photos, withVoice ? { voiceUri: voice.uri! } : { text: note }, progress.current);
+      if (withVoice) voice.sent();
       router.replace({ pathname: "/", params: { sent: "photo" } });
     } catch (e) {
       if (e instanceof NotSignedIn) router.replace("/");
@@ -77,78 +103,133 @@ export default function Photo() {
     }
   }
 
-  return (
-    <Screen>
-      <View style={s.head}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fermer" style={s.close} onPress={() => router.replace("/")}>
-          <Feather name="x" size={22} color={C.ink} />
-        </Pressable>
-        <Text style={s.title}>Nouvelle photo</Text>
-        <Text style={s.mute}>{photos.length > 1 ? `${photos.length} photos` : ""}</Text>
-      </View>
+  const full = photos.length >= MAX || sending || started;
 
-      <View style={s.preview}>
+  function more() {
+    Alert.alert("Ajouter une photo", undefined, [
+      { text: "Appareil photo", onPress: () => { camera().catch((e) => setError((e as Error).message)); } },
+      { text: "Galerie", onPress: () => { gallery().catch((e) => setError((e as Error).message)); } },
+      { text: "Annuler", style: "cancel" },
+    ]);
+  }
+
+  const sendButton = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Envoyer à NeoBrain"
+      accessibilityState={{ disabled: !canSend, busy: sending }}
+      disabled={!canSend}
+      onPress={send}
+      style={[s.send, !canSend && s.sendOff]}
+    >
+      {sending ? <ActivityIndicator color={C.onPhoto} /> : <Feather name="arrow-up" size={22} color={canSend ? C.onPhoto : "#5b6380"} />}
+    </Pressable>
+  );
+
+  return (
+    <KeyboardAvoidingView style={s.flex} behavior="padding">
+      <View style={[s.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + 12 }]}>
+        <View style={s.head}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Fermer" style={s.close} onPress={() => router.replace("/")}>
+            <Feather name="x" size={22} color={C.ink} />
+          </Pressable>
+          <View style={s.flex} />
+          <Text style={s.mute}>{photos.length > 1 ? `${photos.length} photos` : ""}</Text>
+        </View>
+
         {photos[selected] ? (
           <>
-            <Image source={{ uri: photos[selected] }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="Aperçu de la photo" />
-            <Pressable accessibilityRole="button" accessibilityLabel="Retirer cette photo" style={s.remove} onPress={removeSelected}>
-              <Feather name="trash-2" size={18} color={C.ink} />
-            </Pressable>
+            <View style={s.preview}>
+              <Image source={{ uri: photos[selected] }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="Aperçu de la photo" />
+              {started ? null : (
+                <Pressable accessibilityRole="button" accessibilityLabel="Retirer cette photo" style={s.remove} onPress={removeSelected}>
+                  <Feather name="x" size={18} color={C.ink} />
+                </Pressable>
+              )}
+            </View>
+            <ScrollView horizontal style={s.strip} contentContainerStyle={s.stripRow} keyboardShouldPersistTaps="handled">
+              {photos.map((uri, i) => (
+                <Pressable key={uri + i} accessibilityRole="button" accessibilityLabel={`Photo ${i + 1}`} onPress={() => setSelected(i)}>
+                  <Image source={{ uri }} style={[s.thumb, i === selected && s.thumbOn]} />
+                </Pressable>
+              ))}
+              <Pressable accessibilityRole="button" accessibilityLabel="Ajouter une photo" disabled={full} style={[s.plus, full && s.off]} onPress={more}>
+                <Feather name="plus" size={22} color={C.photo} />
+              </Pressable>
+            </ScrollView>
           </>
         ) : (
-          <Text style={s.mute}>Aucune photo pour l'instant</Text>
+          <View style={s.empty}>
+            <Text style={s.emptyTitle}>Ajoute une photo</Text>
+            <View style={s.tiles}>
+              <Pressable accessibilityRole="button" style={s.bigTile} onPress={camera}>
+                <Feather name="camera" size={30} color={C.photo} />
+                <Text style={s.tileText}>Appareil photo</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={s.bigTile} onPress={gallery}>
+                <Feather name="image" size={30} color={C.voice} />
+                <Text style={s.tileText}>Galerie</Text>
+              </Pressable>
+            </View>
+          </View>
         )}
-      </View>
 
-      <View style={s.row}>
-        <ScrollView horizontal contentContainerStyle={{ gap: 8 }} style={{ flex: 1 }}>
-          {photos.map((uri, i) => (
-            <Pressable key={uri + i} accessibilityRole="button" accessibilityLabel={`Photo ${i + 1}`} onPress={() => setSelected(i)}>
-              <Image source={{ uri }} style={[s.thumb, i === selected && s.thumbOn]} />
-            </Pressable>
-          ))}
-          {photos.length < MAX ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Prendre une autre photo" style={s.more} onPress={camera}>
-              <Feather name="camera" size={20} color={C.photo} />
-            </Pressable>
-          ) : null}
-        </ScrollView>
-        <Pill label="Galerie" kind="outline" onPress={gallery} disabled={photos.length >= MAX} />
-      </View>
+        <ErrorLine message={error ?? voice.error} />
 
-      <TextInput
-        value={note}
-        onChangeText={setNote}
-        placeholder="Note (facultatif)"
-        placeholderTextColor={C.mute}
-        accessibilityLabel="Note facultative"
-        style={s.input}
-        maxLength={2000}
-      />
-      <ErrorLine message={error} />
-      <Pill
-        label="Envoyer à NeoBrain"
-        kind="photo"
-        big
-        busy={sending}
-        disabled={!photos.length}
-        icon={sending ? null : <Feather name="send" size={22} color={C.onPhoto} />}
-        onPress={send}
-      />
-    </Screen>
+        <View style={s.bottom}>
+          {voice.phase === "idle" ? (
+            <View style={s.composer}>
+              <TextInput
+                value={note}
+                onChangeText={setNote}
+                placeholder="Ajoute une note…"
+                placeholderTextColor={C.mute}
+                accessibilityLabel="Note facultative"
+                style={s.input}
+                multiline
+                maxLength={2000}
+                editable={!sending && !started}
+              />
+              {/* On tape OU on parle : le micro n'apparaît que si la note est vide. */}
+              {note.trim() ? null : (
+                <Pressable accessibilityRole="button" accessibilityLabel="Note vocale" style={s.mic} onPress={voice.start} disabled={sending}>
+                  <Feather name="mic" size={22} color={C.voice} />
+                </Pressable>
+              )}
+              {sendButton}
+            </View>
+          ) : (
+            <VoiceBar voice={voice} disabled={sending || started} trailing={sendButton} />
+          )}
+        </View>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const s = StyleSheet.create({
-  head: { flexDirection: "row", alignItems: "center", gap: 8 },
-  close: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginLeft: -10 },
-  title: { color: C.ink, fontSize: 17, fontWeight: "600", flex: 1 },
+  flex: { flex: 1 },
+  screen: { flex: 1, backgroundColor: C.bg, gap: 12 },
+  head: { flexDirection: "row", alignItems: "center", height: 48, paddingLeft: 6, paddingRight: 16 },
+  close: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   mute: { color: C.mute, fontSize: 13 },
-  preview: { flex: 1, borderRadius: 24, overflow: "hidden", backgroundColor: C.panel, alignItems: "center", justifyContent: "center" },
-  remove: { position: "absolute", right: 12, top: 12, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(3, 4, 11, 0.7)", alignItems: "center", justifyContent: "center" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  thumb: { width: 56, height: 56, borderRadius: 12 },
+  preview: { flex: 1, minHeight: 0, marginHorizontal: 12, borderRadius: 28, overflow: "hidden", backgroundColor: C.panel },
+  remove: { position: "absolute", right: 12, top: 12, width: 36, height: 36, borderRadius: 18, backgroundColor: "rgba(3, 4, 11, 0.6)", alignItems: "center", justifyContent: "center" },
+  strip: { flexGrow: 0 },
+  stripRow: { gap: 8, alignItems: "center", paddingHorizontal: 16, paddingVertical: 3 },
+  thumb: { width: 56, height: 56, borderRadius: 14 },
   thumbOn: { borderWidth: 2, borderColor: C.photo },
-  more: { width: 56, height: 56, borderRadius: 12, borderWidth: 1.5, borderStyle: "dashed", borderColor: C.photo, alignItems: "center", justifyContent: "center" },
-  input: { minHeight: 48, borderRadius: 16, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, color: C.ink, paddingHorizontal: 16, fontSize: 16 },
+  plus: { width: 56, height: 56, borderRadius: 14, backgroundColor: C.panel, alignItems: "center", justifyContent: "center" },
+  off: { opacity: 0.4 },
+  empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 18 },
+  emptyTitle: { color: C.ink, fontSize: 20, fontWeight: "600" },
+  tiles: { flexDirection: "row", gap: 14 },
+  bigTile: { width: 156, height: 156, borderRadius: 28, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center", gap: 12 },
+  tileText: { color: C.ink, fontSize: 15, fontWeight: "600" },
+  bottom: { marginHorizontal: 12 },
+  composer: { minHeight: 52, borderRadius: 26, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, flexDirection: "row", alignItems: "flex-end", gap: 4, padding: 4, paddingLeft: 18 },
+  input: { flex: 1, color: C.ink, fontSize: 16, maxHeight: 120, paddingVertical: 12 },
+  mic: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
+  send: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.photo, alignItems: "center", justifyContent: "center" },
+  sendOff: { backgroundColor: C.panel2 },
 });
