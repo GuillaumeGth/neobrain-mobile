@@ -40,6 +40,7 @@ Réponds et écris (code, commentaires, messages d'erreur, commits, PR) **en fra
 | `src/app/` | Écrans (expo-router) : `index` (chat, ou connexion), `souvenir/[id]`, `reglages`, `photo` (ouvert par le widget), `vocal` (autorisation du micro), `oauth` (retour OAuth) |
 | `src/lib/` | `config` (adresses), `auth` (OAuth + jetons), `mcp` (appel d'outils), `chat` (outil `ask`, conversation gardée, souvenir), `send` (envois), `theme` |
 | `src/components/ui.tsx` | Boutons et écran communs |
+| `src/components/VoiceNote.tsx` | Vocal partagé (enregistrement, relecture), même parcours que le widget |
 | `src/widget/sendTask.ts` | Tâche JS sans écran : envoi d'un vocal ou d'un texte lancé depuis le widget |
 | `modules/neobrain-widget/` | Module Expo local, natif Android (Kotlin) : widget barre, enregistrement, lecture, carte texte, service d'envoi |
 | `app.json` | Config Expo : schéma `neobrain`, paquet, permissions, plugins (dont le widget) |
