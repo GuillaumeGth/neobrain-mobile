@@ -10,7 +10,7 @@ chat ; **le widget sert à ajouter** (vocal, texte, photo). Pas de graphe sur mo
 | `/` (`index.tsx`) | `neobrain://` | Connexion si besoin ; sinon le **chat** avec le brain (suggestions au démarrage, sources repliées sous chaque réponse, roue dentée vers les réglages). Paramètre `sent=photo` : courte confirmation après un envoi photo |
 | `/souvenir/[id]` | | Un souvenir ouvert depuis une source : date de contexte et heure de saisie, vocal à écouter, photos, texte, personnes/lieux/étiquettes |
 | `/reglages` | | Effacer la conversation, se déconnecter |
-| `/photo` | `neobrain://photo` | Ouvert par l'appareil photo du widget : appareil photo, galerie, jusqu'à 10 photos, une note **écrite ou vocale** (le micro n'apparaît que si la note est vide). Sans photo, l'aperçu propose « Prendre une photo » ou « Choisir dans la galerie ». Pas de titre ; `KeyboardAvoidingView` (`padding`) pour que le clavier ne cache pas la note |
+| `/photo` | `neobrain://photo` | Ouvert par l'appareil photo du widget (maquette « Écran photo, v3 »). La photo prend la place, vignettes et « + » (appareil ou galerie) dessous, puis **une seule barre comme celle du chat** : note, micro, flèche d'envoi ronde (grise sans photo). Note écrite OU vocale (le micro n'apparaît que si la note est vide ; le vocal remplace la barre et garde la flèche). Sans photo : tuiles « Appareil photo » et « Galerie ». `KeyboardAvoidingView` (`padding`) pour que le clavier ne cache pas la barre |
 | `/vocal` | `neobrain://vocal` | Ouvert par le widget quand le micro n'est pas encore autorisé : demande l'accès, rafraîchit le widget, revient au chat. Plus d'enregistrement dans l'appli |
 | `/oauth` | `neobrain://oauth` | Retour de la page de consentement ; redirige vers `/` |
 

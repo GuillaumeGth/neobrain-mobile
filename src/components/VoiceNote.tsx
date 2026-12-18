@@ -13,7 +13,7 @@ import {
   useAudioRecorderState,
 } from "expo-audio";
 import { File } from "expo-file-system";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { C } from "../lib/theme";
 
@@ -118,10 +118,13 @@ export function useVoiceNote() {
 
 export type VoiceNote = ReturnType<typeof useVoiceNote>;
 
-/** La barre du vocal : enregistrement ou relecture, selon la phase. */
-export function VoiceBar({ voice, disabled }: { voice: VoiceNote; disabled?: boolean }) {
+/**
+ * La barre du vocal : enregistrement ou relecture, selon la phase. `trailing` (par ex. la flèche
+ * d'envoi de l'écran) s'affiche au bout de la relecture : l'envoi reste à l'écran.
+ */
+export function VoiceBar({ voice, disabled, trailing }: { voice: VoiceNote; disabled?: boolean; trailing?: ReactNode }) {
   if (voice.phase === "rec") return <RecordingBar voice={voice} />;
-  if (voice.phase === "review" && voice.uri) return <ReviewBar voice={voice} uri={voice.uri} disabled={disabled} />;
+  if (voice.phase === "review" && voice.uri) return <ReviewBar voice={voice} uri={voice.uri} disabled={disabled} trailing={trailing} />;
   return null;
 }
 
@@ -144,7 +147,7 @@ function RecordingBar({ voice }: { voice: VoiceNote }) {
   );
 }
 
-function ReviewBar({ voice, uri, disabled }: { voice: VoiceNote; uri: string; disabled?: boolean }) {
+function ReviewBar({ voice, uri, disabled, trailing }: { voice: VoiceNote; uri: string; disabled?: boolean; trailing?: ReactNode }) {
   const player = useAudioPlayer(uri);
   const play = useAudioPlayerStatus(player);
   const total = play.duration || voice.durationMs / 1000;
@@ -160,7 +163,7 @@ function ReviewBar({ voice, uri, disabled }: { voice: VoiceNote; uri: string; di
       <Pressable accessibilityRole="button" accessibilityLabel={play.playing ? "Pause" : "Écouter"} style={s.play} onPress={toggle}>
         <Feather name={play.playing ? "pause" : "play"} size={20} color={C.onVoice} />
       </Pressable>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, paddingLeft: 4 }}>
         <Text style={s.label}>Note vocale</Text>
         <Text style={s.sub}>{play.playing || play.currentTime > 0 ? `${clock(play.currentTime)} / ${clock(total)}` : clock(total)}</Text>
       </View>
@@ -182,14 +185,15 @@ function ReviewBar({ voice, uri, disabled }: { voice: VoiceNote; uri: string; di
       >
         <Feather name="trash-2" size={19} color={C.danger} />
       </Pressable>
+      {trailing}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  bar: { height: 56, borderRadius: 28, borderWidth: 1, backgroundColor: C.panel, flexDirection: "row", alignItems: "center", gap: 8 },
-  recBar: { borderColor: "rgba(255, 154, 182, 0.45)", paddingLeft: 16, paddingRight: 6, gap: 10 },
-  reviewBar: { borderColor: C.line, paddingHorizontal: 6 },
+  bar: { height: 52, borderRadius: 26, borderWidth: 1, backgroundColor: C.panel, flexDirection: "row", alignItems: "center", gap: 8 },
+  recBar: { borderColor: "rgba(255, 154, 182, 0.45)", paddingLeft: 16, paddingRight: 4, gap: 10 },
+  reviewBar: { borderColor: C.line, paddingHorizontal: 4, gap: 4 },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#ff5f8f" },
   time: { color: C.ink, fontSize: 16, fontWeight: "600", fontVariant: ["tabular-nums"], width: 44 },
   wave: { flex: 1, height: 26, flexDirection: "row", alignItems: "center", gap: 2, overflow: "hidden" },
@@ -200,7 +204,7 @@ const s = StyleSheet.create({
   play: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.voice, alignItems: "center", justifyContent: "center" },
   label: { color: C.ink, fontSize: 15, fontWeight: "600" },
   sub: { color: C.mute, fontSize: 13, fontVariant: ["tabular-nums"] },
-  round: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center" },
-  roundDanger: { borderColor: "rgba(255, 154, 182, 0.35)" },
+  round: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
+  roundDanger: {},
   off: { opacity: 0.4 },
 });
