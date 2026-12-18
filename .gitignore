@@ -43,3 +43,6 @@ yarn-error.*
 # Dossiers natifs générés par `npx expo prebuild`
 /android
 /ios
+
+# Compilation du module natif local
+modules/*/android/build/

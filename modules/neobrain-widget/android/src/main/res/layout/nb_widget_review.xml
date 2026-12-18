@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Relecture et écoute : Écouter/Pause, durée, Recommencer, Effacer, Envoyer. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+<LinearLayout
+  android:layout_width="match_parent"
+  android:layout_height="60dp"
+  android:layout_gravity="center_vertical"
+  android:background="@drawable/nb_bg_bar"
+  android:gravity="center_vertical"
+  android:orientation="horizontal"
+  android:paddingStart="6dp"
+  android:paddingEnd="6dp">
+
+  <FrameLayout
+    android:id="@+id/nb_play"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="@drawable/nb_bg_circle_voice"
+    android:contentDescription="Écouter">
+    <ImageView
+      android:id="@+id/nb_play_icon"
+      android:layout_width="18dp"
+      android:layout_height="18dp"
+      android:layout_gravity="center"
+      android:importantForAccessibility="no"
+      android:src="@drawable/nb_ic_play" />
+  </FrameLayout>
+
+  <LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:layout_weight="1"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+    <Chronometer
+      android:id="@+id/nb_pos"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:fontFeatureSettings="tnum"
+      android:textColor="@color/nb_soft"
+      android:textSize="15sp"
+      android:visibility="gone" />
+    <TextView
+      android:id="@+id/nb_dur"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:fontFeatureSettings="tnum"
+      android:maxLines="1"
+      android:textColor="@color/nb_soft"
+      android:textSize="15sp" />
+  </LinearLayout>
+
+  <FrameLayout
+    android:id="@+id/nb_redo"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="@drawable/nb_bg_circle_outline"
+    android:contentDescription="Recommencer">
+    <ImageView
+      android:layout_width="20dp"
+      android:layout_height="20dp"
+      android:layout_gravity="center"
+      android:importantForAccessibility="no"
+      android:src="@drawable/nb_ic_redo" />
+  </FrameLayout>
+
+  <FrameLayout
+    android:id="@+id/nb_del"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:layout_marginStart="6dp"
+    android:background="@drawable/nb_bg_circle_outline_danger"
+    android:contentDescription="Effacer">
+    <ImageView
+      android:layout_width="20dp"
+      android:layout_height="20dp"
+      android:layout_gravity="center"
+      android:importantForAccessibility="no"
+      android:src="@drawable/nb_ic_trash" />
+  </FrameLayout>
+
+  <LinearLayout
+    android:id="@+id/nb_send"
+    android:layout_width="wrap_content"
+    android:layout_height="44dp"
+    android:layout_marginStart="6dp"
+    android:background="@drawable/nb_bg_pill_voice"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="14dp">
+    <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="Envoyer"
+      android:textColor="@color/nb_on_voice"
+      android:textSize="15sp"
+      android:textStyle="bold" />
+    <ImageView
+      android:layout_width="16dp"
+      android:layout_height="16dp"
+      android:layout_marginStart="6dp"
+      android:importantForAccessibility="no"
+      android:src="@drawable/nb_ic_arrow" />
+  </LinearLayout>
+</LinearLayout>
+</FrameLayout>

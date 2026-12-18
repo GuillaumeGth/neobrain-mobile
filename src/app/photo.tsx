@@ -2,7 +2,7 @@
 // écrire une note facultative, puis Envoyer.
 import Feather from "@expo/vector-icons/Feather";
 import * as ImagePicker from "expo-image-picker";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { ErrorLine, Pill, Screen } from "../components/ui";
@@ -15,7 +15,9 @@ const MAX = 10;
 export default function Photo() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [selected, setSelected] = useState(0);
-  const [note, setNote] = useState("");
+  // Une note peut arriver de la carte texte du widget (neobrain://photo?note=…).
+  const params = useLocalSearchParams<{ note?: string }>();
+  const [note, setNote] = useState(params.note ?? "");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const opened = useRef(false);

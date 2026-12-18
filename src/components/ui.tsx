@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { C } from "../lib/theme";
 
 type Kind = "voice" | "photo" | "outline" | "danger";
@@ -43,7 +44,9 @@ export function Pill(props: {
 }
 
 export function Screen({ children }: { children: ReactNode }) {
-  return <View style={s.screen}>{children}</View>;
+  // Android affiche l'appli bord à bord : on laisse la place aux barres système (heure, navigation).
+  const insets = useSafeAreaInsets();
+  return <View style={[s.screen, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>{children}</View>;
 }
 
 export function ErrorLine({ message }: { message: string | null }) {
@@ -52,7 +55,7 @@ export function ErrorLine({ message }: { message: string | null }) {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 24, paddingTop: 56, paddingBottom: 32, gap: 20 },
+  screen: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 24, gap: 20 },
   pill: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 999, borderWidth: 1.5, paddingHorizontal: 20 },
   label: { fontWeight: "600" },
   error: { color: C.danger, fontSize: 15, textAlign: "center" },

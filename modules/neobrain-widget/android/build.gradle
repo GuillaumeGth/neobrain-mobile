@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.neobrainwidget'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.neobrainwidget"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // HeadlessJsTaskService (envoi en arrière-plan) ; la version suit celle de React Native.
+  implementation "com.facebook.react:react-android"
+}

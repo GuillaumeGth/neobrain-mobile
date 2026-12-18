@@ -4,6 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ErrorLine, Pill, Screen } from "../components/ui";
+import { setSignedIn as setWidgetSignedIn } from "../../modules/neobrain-widget";
 import { isSignedIn, signIn, signOut } from "../lib/auth";
 import { C } from "../lib/theme";
 
@@ -20,7 +21,10 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => {
-    isSignedIn().then(setSigned);
+    isSignedIn().then((v) => {
+      setSigned(v);
+      setWidgetSignedIn(v); // le widget suit l'état de connexion
+    });
   }, []));
 
   async function connect() {

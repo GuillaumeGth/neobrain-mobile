@@ -23,6 +23,14 @@ l'appli web et du chat).
    gardé pour réessayer ; après un envoi réussi, il est supprimé.
 
 Cette relecture est une décision de Guillaume (17 déc. 2026) : **aucun envoi automatique**.
+Le widget fait le même parcours sans ouvrir l'appli (voir [widget.md](widget.md)) ; l'écran
+`/vocal` reste pour l'appli et pour demander l'accès au micro la première fois.
+
+`/photo` accepte une note en paramètre (`neobrain://photo?note=…`), envoyée par la carte texte du
+widget quand on passe à la photo.
+
+Les écrans laissent la place aux barres système (Android bord à bord) avec
+`useSafeAreaInsets` (`Screen` dans `src/components/ui.tsx`, et `texte.tsx`).
 
 ## Envois (`src/lib/send.ts`)
 
@@ -39,3 +47,4 @@ serveur). Détails des outils : [neobrain-mcp.md](neobrain-mcp.md).
 
 - File d'attente hors ligne (envoyer plus tard sans réseau).
 - Widget iOS (WidgetKit, en Swift) : voir [widget.md](widget.md).
+- Brouillon texte côté appli (seule la carte du widget garde un brouillon).

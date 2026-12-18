@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="nb_bg">#0b0d1f</color>
+  <color name="nb_ink">#eef3ff</color>
+  <color name="nb_mute">#9ea9c4</color>
+  <color name="nb_soft">#c9d2ea</color>
+  <color name="nb_voice">#bfe6ff</color>
+  <color name="nb_on_voice">#071226</color>
+  <color name="nb_photo">#ffc58f</color>
+  <color name="nb_danger">#ff9ab6</color>
+  <color name="nb_on_danger">#2a0714</color>
+  <color name="nb_ok">#3dffb5</color>
+  <color name="nb_rec">#ff5f8f</color>
+  <color name="nb_field">#03040b</color>
+
+  <string name="nb_widget_description">Ajouter un souvenir : texte, photo ou vocal</string>
+
+  <style name="NbTextCard" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowIsTranslucent">true</item>
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:backgroundDimEnabled">true</item>
+    <item name="android:windowAnimationStyle">@android:style/Animation.InputMethod</item>
+    <item name="android:colorAccent">@color/nb_voice</item>
+    <item name="android:windowNoTitle">true</item>
+  </style>
+</resources>
