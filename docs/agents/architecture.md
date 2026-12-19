@@ -7,7 +7,7 @@ chat ; **le widget sert à ajouter** (vocal, texte, photo). Pas de graphe sur mo
 
 | Route | Lien profond | Rôle |
 |---|---|---|
-| `/` (`index.tsx`) | `neobrain://` | Connexion si besoin ; sinon le **chat** avec le brain (suggestions au démarrage, sources repliées sous chaque réponse, roue dentée vers les réglages). Paramètre `sent=photo` : courte confirmation après un envoi photo |
+| `/` (`index.tsx`) | `neobrain://` | Connexion si besoin ; sinon le **chat** avec le brain (suggestions au démarrage, sources repliées sous chaque réponse, roue dentée vers les réglages). Paramètres `sent=photo&n=…` : toast « Souvenir ajouté avec n photos » après un envoi photo |
 | `/souvenir/[id]` | | Un souvenir ouvert depuis une source : date de contexte et heure de saisie, vocal à écouter, photos, texte, personnes/lieux/étiquettes |
 | `/reglages` | | Effacer la conversation, se déconnecter |
 | `/photo` | `neobrain://photo` | Ouvert par l'appareil photo du widget. S'ouvre sur **notre appareil photo** (`CameraCapture`, maquette « Appareil photo avec la galerie dessous », 20 déc. 2026) : viseur `expo-camera`, photos récentes en bande (`expo-media-library/legacy`, 60 dernières), tap = choisir (numéro orange), déclencheur = prendre et rester sur le viseur, « n → » = continuer, icône galerie = toute la galerie (`expo-image-picker`). Puis l'écran « Écran photo, v3 » : la photo prend la place, vignettes et « + » (rouvre l'appareil photo) dessous, puis **une seule barre comme celle du chat** : note, micro, flèche d'envoi ronde (grise sans photo). Note écrite OU vocale (le micro n'apparaît que si la note est vide ; le vocal remplace la barre et garde la flèche). Fermer l'appareil photo sans rien choisir ramène au chat. `KeyboardAvoidingView` (`padding`) pour que le clavier ne cache pas la barre |
@@ -58,6 +58,14 @@ réduites à 1600 px (JPEG 0,8, `expo-image-manipulator`) avant l'envoi. Pendant
 bas devient un loader (« Envoi de la photo n sur N… », barre de progression) ; en cas d'échec, un
 message dit quelle photo n'est pas partie et la flèche réessaie sans renvoyer les photos déjà
 jointes (`PhotoProgress`).
+
+**Nouvel essai automatique et toasts (20 déc. 2026, maquette « Envoi des photos »)** : l'envoi d'un
+fichier photo (adresse signée + PUT) est retenté seul jusqu'à 3 essais en tout (après 2 s puis 5 s),
+seulement pour une erreur réseau, un délai ou un 5xx/429 (`withRetry` dans `src/lib/send.ts`).
+`add_photo` et `attach_photo` ne sont jamais relancés seuls (doublon possible). Les vignettes déjà
+parties portent une coche verte. Toasts (`src/components/Toast.tsx`, pastille sans bouton, 3 s) :
+« Réseau lent, nouvel essai (2 sur 3)… », « Pas de réseau », et dans le chat « Souvenir ajouté avec
+n photos ». Le vocal envoyé depuis le widget n'a pas encore ce nouvel essai.
 
 Les PUT passent par `File.upload` d'`expo-file-system` (contenu binaire, en-têtes renvoyés par le
 serveur). Détails des outils : [neobrain-mcp.md](neobrain-mcp.md).

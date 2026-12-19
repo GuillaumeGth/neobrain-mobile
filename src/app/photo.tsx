@@ -20,6 +20,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CameraCapture } from "../components/CameraCapture";
+import { Toast, useToast } from "../components/Toast";
 import { ErrorLine } from "../components/ui";
 import { useVoiceNote, VoiceBar } from "../components/VoiceNote";
 import { NotSignedIn } from "../lib/auth";
@@ -39,6 +40,7 @@ export default function Photo() {
   const [sending, setSending] = useState(false);
   const [step, setStep] = useState<Step | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   // L'appareil photo est ouvert d'office (c'est ce qu'attend le bouton caméra du widget).
   const [shooting, setShooting] = useState(true);
   // Ce qui est déjà parti : un nouvel essai reprend là, sans recréer le souvenir.
@@ -78,12 +80,16 @@ export default function Photo() {
     setError(null);
     try {
       const withVoice = voice.phase === "review" && voice.uri;
-      await sendPhotos(photos, withVoice ? { voiceUri: voice.uri! } : { text: note }, progress.current, setStep);
+      await sendPhotos(photos, withVoice ? { voiceUri: voice.uri! } : { text: note }, progress.current, (st) => {
+        setStep(st);
+        if (st.kind === "retry") toast.show(`Réseau lent, nouvel essai (${st.attempt} sur ${st.of})…`, "offline");
+      });
       if (withVoice) voice.sent();
-      router.replace({ pathname: "/", params: { sent: "photo" } });
+      router.replace({ pathname: "/", params: { sent: "photo", n: String(photos.length) } });
     } catch (e) {
       if (e instanceof NotSignedIn) return router.replace("/");
       const done = progress.current.attached.length;
+      if (/pas de réseau/i.test((e as Error).message)) toast.show("Pas de réseau", "offline");
       // Réessayer reprend là où ça s'est arrêté : les photos déjà parties ne repartent pas.
       setError(`${(e as Error).message}.${done ? ` ${done} photo${done > 1 ? "s" : ""} déjà dans NeoBrain.` : ""} Touche la flèche pour réessayer.`);
     } finally {
@@ -150,6 +156,11 @@ export default function Photo() {
               {photos.map((uri, i) => (
                 <Pressable key={uri + i} accessibilityRole="button" accessibilityLabel={`Photo ${i + 1}`} onPress={() => setSelected(i)}>
                   <Image source={{ uri }} style={[s.thumb, i === selected && s.thumbOn]} />
+                  {progress.current.attached.includes(uri) ? (
+                    <View style={s.tick} accessibilityLabel="Déjà dans NeoBrain">
+                      <Feather name="check" size={12} color={C.ok} />
+                    </View>
+                  ) : null}
                 </Pressable>
               ))}
               <Pressable accessibilityRole="button" accessibilityLabel="Ajouter une photo" disabled={full} style={[s.plus, full && s.off]} onPress={more}>
@@ -185,7 +196,7 @@ export default function Photo() {
                   {step?.kind === "voice" ? "Envoi de la note vocale…" : step ? `Envoi de la photo ${step.n} sur ${step.total}…` : "Envoi à NeoBrain…"}
                 </Text>
                 <View style={s.track}>
-                  <View style={[s.trackFill, { width: `${step?.kind === "photo" ? ((step.n - 1) / step.total) * 100 : 0}%` }]} />
+                  <View style={[s.trackFill, { width: `${step && step.kind !== "voice" ? ((step.n - 1) / step.total) * 100 : 0}%` }]} />
                 </View>
               </View>
             </View>
@@ -214,6 +225,7 @@ export default function Photo() {
             <VoiceBar voice={voice} disabled={sending || started} trailing={sendButton} />
           )}
         </View>
+        <Toast shown={toast.shown} bottom={insets.bottom + 140} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -233,6 +245,7 @@ const s = StyleSheet.create({
   thumbOn: { borderWidth: 2, borderColor: C.photo },
   plus: { width: 56, height: 56, borderRadius: 14, backgroundColor: C.panel, alignItems: "center", justifyContent: "center" },
   off: { opacity: 0.4 },
+  tick: { position: "absolute", right: 3, bottom: 3, width: 18, height: 18, borderRadius: 9, backgroundColor: "rgba(3, 4, 11, 0.7)", alignItems: "center", justifyContent: "center" },
   empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: 18 },
   emptyTitle: { color: C.ink, fontSize: 20, fontWeight: "600" },
   tiles: { flexDirection: "row", gap: 14 },

@@ -12,7 +12,8 @@ ton second cerveau, par un chat ; **le widget sert à ajouter** un souvenir **vo
   « Arrêter » passe la barre en relecture : écouter, Recommencer, Effacer ou Envoyer. Rien ne part
   sans Envoyer.
 - **Photo** : un appareil photo avec tes photos récentes juste dessous (un tap pour en choisir), ou toute la galerie, jusqu'à 10 photos et une note écrite ou vocale (le vocal se
-  relit comme dans le widget, puis part avec les photos dans un seul souvenir).
+  relit comme dans le widget, puis part avec les photos dans un seul souvenir). Si le réseau coupe, l'appli réessaie seule
+  (3 essais), sans jamais renvoyer une photo déjà partie.
 - **Texte** : taper dans la barre ouvre une carte par-dessus l'accueil ; le brouillon est gardé si
   on annule.
 

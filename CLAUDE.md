@@ -41,6 +41,7 @@ Réponds et écris (code, commentaires, messages d'erreur, commits, PR) **en fra
 | `src/lib/` | `config` (adresses), `auth` (OAuth + jetons), `mcp` (appel d'outils), `chat` (outil `ask`, conversation gardée, souvenir), `send` (envois), `theme` |
 | `src/components/ui.tsx` | Boutons et écran communs |
 | `src/components/CameraCapture.tsx` | Appareil photo de l'écran photo : viseur, photos récentes en bande, choix multiple |
+| `src/components/Toast.tsx` | Toast discret (3 s, sans bouton) : réseau lent, pas de réseau, souvenir ajouté |
 | `src/components/VoiceNote.tsx` | Vocal partagé (enregistrement, relecture), même parcours que le widget |
 | `src/widget/sendTask.ts` | Tâche JS sans écran : envoi d'un vocal ou d'un texte lancé depuis le widget |
 | `modules/neobrain-widget/` | Module Expo local, natif Android (Kotlin) : widget barre, enregistrement, lecture, carte texte, service d'envoi |
