@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { setSignedIn as setWidgetSignedIn } from "../../modules/neobrain-widget";
+import { Toast, useToast } from "../components/Toast";
 import { ErrorLine, Pill, Screen } from "../components/ui";
 import { isSignedIn, NotSignedIn, signIn } from "../lib/auth";
 import { askBrain, frDate, loadTurns, saveTurns, type AskCitation, type Turn } from "../lib/chat";
@@ -80,14 +81,15 @@ function Chat({ onSignedOut }: { onSignedOut: () => void }) {
   const [asking, setAsking] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
   // Retour de l'écran photo (ouvert par l'appareil photo du widget) : petite confirmation.
-  const { sent } = useLocalSearchParams<{ sent?: string }>();
-  const [done, setDone] = useState(sent === "photo");
+  // Toast « Souvenir ajouté avec n photos » (maquette « Envoi des photos »), 3 s, sans bouton.
+  const { sent, n } = useLocalSearchParams<{ sent?: string; n?: string }>();
+  const toast = useToast();
+  const { show } = toast;
   useEffect(() => {
-    setDone(sent === "photo");
     if (sent !== "photo") return;
-    const t = setTimeout(() => setDone(false), 4000);
-    return () => clearTimeout(t);
-  }, [sent]);
+    const count = Number(n) || 1;
+    show(`Souvenir ajouté avec ${count} photo${count > 1 ? "s" : ""}`, "ok");
+  }, [sent, n, show]);
 
   // Relue à chaque retour sur l'écran (les réglages peuvent l'avoir effacée).
   useFocusEffect(useCallback(() => {
@@ -133,13 +135,6 @@ function Chat({ onSignedOut }: { onSignedOut: () => void }) {
           </Pressable>
         </View>
 
-        {done ? (
-          <View style={s.done} accessibilityLiveRegion="polite">
-            <Feather name="check" size={18} color={C.ok} />
-            <Text style={s.doneText}>Photo envoyée à NeoBrain</Text>
-          </View>
-        ) : null}
-
         <ScrollView
           ref={scroll}
           style={s.flex}
@@ -184,6 +179,7 @@ function Chat({ onSignedOut }: { onSignedOut: () => void }) {
             <Feather name="arrow-up" size={22} color={C.onVoice} />
           </Pressable>
         </View>
+        <Toast shown={toast.shown} top={insets.top + 56} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -261,8 +257,6 @@ const s = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingBottom: 8 },
   headTitle: { color: C.ink, fontSize: 17, fontWeight: "600", flex: 1 },
   gear: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  done: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 20, marginBottom: 8, backgroundColor: "#10162e", borderRadius: 14, padding: 12 },
-  doneText: { color: C.ink, fontSize: 15, flex: 1 },
   list: { paddingHorizontal: 20, paddingVertical: 8, gap: 20 },
   listEmpty: { flexGrow: 1, justifyContent: "center" },
   welcome: { gap: 10 },

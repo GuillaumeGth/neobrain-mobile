@@ -1,6 +1,7 @@
 // Envoi vers NeoBrain. Chaque fonction n'est appelée qu'après un tap sur Envoyer : rien ne part seul.
 import { File, UploadType } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import { NotSignedIn } from "./auth";
 import { callTool } from "./mcp";
 
 type Upload = { upload_url: string; headers: Record<string, string> };
@@ -64,10 +65,41 @@ export async function sendVoice(uri: string): Promise<Sent> {
   return await callTool<Sent>("add_voice", { upload_path: up.upload_path, extract: true });
 }
 
+/**
+ * Nouvel essai automatique (maquette « Envoi des photos », 20 déc. 2026) : jusqu'à 3 essais en tout,
+ * après 2 s puis 5 s. Seulement pour l'envoi du fichier (adresse signée + PUT), qui ne crée rien :
+ * add_photo / attach_photo ne sont jamais relancés seuls, pour ne pas créer de doublon.
+ */
+const RETRY_DELAYS = [2_000, 5_000];
+export const MAX_TRIES = RETRY_DELAYS.length + 1;
+
+async function withRetry<T>(fn: () => Promise<T>, onRetry?: (attempt: number) => void): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fn();
+    } catch (e) {
+      const delay = RETRY_DELAYS[attempt - 1];
+      if (delay === undefined || !retryable(e)) throw e;
+      onRetry?.(attempt + 1);
+      await new Promise((r) => setTimeout(r, delay));
+    }
+  }
+}
+
+/** Réseau coupé, lent ou serveur indisponible : ça vaut un nouvel essai. Pas une connexion expirée. */
+function retryable(e: unknown): boolean {
+  if (e instanceof NotSignedIn) return false;
+  const m = e instanceof Error ? e.message : String(e);
+  return /réseau|délai|timeout|network|ne répond|\((5\d\d|429)\)/i.test(m);
+}
+
 /** Où en est un envoi photo : sert à reprendre après une erreur sans recréer le souvenir. */
 export type PhotoProgress = { memory?: Sent; attached: string[] };
 /** Étape en cours, pour le loader de l'écran : « vocal », ou la photo n sur total. */
-export type Step = { kind: "voice" } | { kind: "photo"; n: number; total: number };
+export type Step =
+  | { kind: "voice" }
+  | { kind: "photo"; n: number; total: number }
+  | { kind: "retry"; n: number; total: number; attempt: number; of: number };
 export type PhotoNote = { text: string } | { voiceUri: string };
 
 async function uploadPhoto(uri: string): Promise<string> {
@@ -103,7 +135,8 @@ export async function sendPhotos(
     onStep?.({ kind: "photo", n: i + 1, total: uris.length });
     let path: string;
     try {
-      path = await uploadPhoto(uri);
+      path = await withRetry(() => uploadPhoto(uri), (attempt) =>
+        onStep?.({ kind: "retry", n: i + 1, total: uris.length, attempt, of: MAX_TRIES }));
     } catch (e) {
       throw new SendError(`Photo ${i + 1} sur ${uris.length} pas envoyée : ${(e as Error).message}`);
     }
