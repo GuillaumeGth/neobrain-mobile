@@ -22,7 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ErrorLine } from "../components/ui";
 import { useVoiceNote, VoiceBar } from "../components/VoiceNote";
 import { NotSignedIn } from "../lib/auth";
-import { sendPhotos, type PhotoProgress } from "../lib/send";
+import { sendPhotos, type PhotoProgress, type Step } from "../lib/send";
 import { C } from "../lib/theme";
 
 const MAX = 10;
@@ -36,6 +36,7 @@ export default function Photo() {
   const [note, setNote] = useState(params.note ?? "");
   const voice = useVoiceNote();
   const [sending, setSending] = useState(false);
+  const [step, setStep] = useState<Step | null>(null);
   const [error, setError] = useState<string | null>(null);
   const opened = useRef(false);
   // Ce qui est déjà parti : un nouvel essai reprend là, sans recréer le souvenir.
@@ -92,14 +93,17 @@ export default function Photo() {
     setError(null);
     try {
       const withVoice = voice.phase === "review" && voice.uri;
-      await sendPhotos(photos, withVoice ? { voiceUri: voice.uri! } : { text: note }, progress.current);
+      await sendPhotos(photos, withVoice ? { voiceUri: voice.uri! } : { text: note }, progress.current, setStep);
       if (withVoice) voice.sent();
       router.replace({ pathname: "/", params: { sent: "photo" } });
     } catch (e) {
-      if (e instanceof NotSignedIn) router.replace("/");
-      setError(`${(e as Error).message}. Réessaie.`);
+      if (e instanceof NotSignedIn) return router.replace("/");
+      const done = progress.current.attached.length;
+      // Réessayer reprend là où ça s'est arrêté : les photos déjà parties ne repartent pas.
+      setError(`${(e as Error).message}.${done ? ` ${done} photo${done > 1 ? "s" : ""} déjà dans NeoBrain.` : ""} Touche la flèche pour réessayer.`);
     } finally {
       setSending(false);
+      setStep(null);
     }
   }
 
@@ -177,7 +181,20 @@ export default function Photo() {
         <ErrorLine message={error ?? voice.error} />
 
         <View style={s.bottom}>
-          {voice.phase === "idle" ? (
+          {sending ? (
+            // Loader : comme l'état « Envoi à NeoBrain… » du widget, avec l'étape en cours.
+            <View style={s.sendingBar} accessibilityLiveRegion="polite">
+              <ActivityIndicator color={C.photo} />
+              <View style={s.flex}>
+                <Text style={s.sendingText}>
+                  {step?.kind === "voice" ? "Envoi de la note vocale…" : step ? `Envoi de la photo ${step.n} sur ${step.total}…` : "Envoi à NeoBrain…"}
+                </Text>
+                <View style={s.track}>
+                  <View style={[s.trackFill, { width: `${step?.kind === "photo" ? ((step.n - 1) / step.total) * 100 : 0}%` }]} />
+                </View>
+              </View>
+            </View>
+          ) : voice.phase === "idle" ? (
             <View style={s.composer}>
               <TextInput
                 value={note}
@@ -232,4 +249,8 @@ const s = StyleSheet.create({
   mic: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.photo, alignItems: "center", justifyContent: "center" },
   sendOff: { backgroundColor: C.panel2 },
+  sendingBar: { minHeight: 52, borderRadius: 26, borderWidth: 1, borderColor: C.line, backgroundColor: C.panel, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 18, paddingVertical: 10 },
+  sendingText: { color: C.ink, fontSize: 15, marginBottom: 6 },
+  track: { height: 4, borderRadius: 2, backgroundColor: C.panel2, overflow: "hidden" },
+  trackFill: { height: 4, backgroundColor: C.photo },
 });

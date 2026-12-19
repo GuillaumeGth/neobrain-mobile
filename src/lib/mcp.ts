@@ -6,8 +6,26 @@ let nextId = 1;
 
 export class ToolError extends Error {}
 
+/** Délai par outil : la transcription d'un vocal ou une réponse du chat prennent plus de temps. */
+const SLOW: Record<string, number> = { add_voice: 150_000, ask: 90_000 };
+const DEFAULT_MS = 45_000;
+
 async function post(token: string, name: string, args: Record<string, unknown>) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), SLOW[name] ?? DEFAULT_MS);
+  try {
+    return await fetchTool(token, name, args, ctrl.signal);
+  } catch (e) {
+    if (ctrl.signal.aborted) throw new Error("NeoBrain ne répond pas (délai dépassé)");
+    throw new Error("Pas de réseau");
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function fetchTool(token: string, name: string, args: Record<string, unknown>, signal: AbortSignal) {
   return await fetch(MCP_URL, {
+    signal,
     method: "POST",
     headers: {
       authorization: `Bearer ${token}`,

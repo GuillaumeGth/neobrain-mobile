@@ -51,6 +51,14 @@ Guillaume (18 déc. 2026) : un vocal qui accompagne une photo marche comme un vo
 | `sendPhotos(uris, note, progress)` | note écrite : par photo `request_photo_upload` → PUT ; la 1re `add_photo`, les suivantes `attach_photo`. Note vocale : d'abord `sendVoice` (le même envoi qu'un vocal seul), puis chaque photo en `attach_photo` sur ce souvenir. `progress` garde ce qui est parti pour qu'un nouvel essai ne recrée pas le souvenir |
 | `sendText(content)` | `add_memory { content, source: "text", extract: true }` (carte texte du widget) |
 
+**Erreurs et loader (19 déc. 2026, après un envoi bloqué sur la 5e photo)** : chaque PUT est coupé
+s'il n'avance plus pendant 30 s (ou au bout de 5 min) via `AbortController` + `onProgress` ; chaque
+appel MCP a un délai (`src/lib/mcp.ts` : 45 s, `ask` 90 s, `add_voice` 150 s). Les photos sont
+réduites à 1600 px (JPEG 0,8, `expo-image-manipulator`) avant l'envoi. Pendant l'envoi, la barre du
+bas devient un loader (« Envoi de la photo n sur N… », barre de progression) ; en cas d'échec, un
+message dit quelle photo n'est pas partie et la flèche réessaie sans renvoyer les photos déjà
+jointes (`PhotoProgress`).
+
 Les PUT passent par `File.upload` d'`expo-file-system` (contenu binaire, en-têtes renvoyés par le
 serveur). Détails des outils : [neobrain-mcp.md](neobrain-mcp.md).
 
