@@ -1,16 +1,54 @@
 // Envoi vers NeoBrain. Chaque fonction n'est appelée qu'après un tap sur Envoyer : rien ne part seul.
 import { File, UploadType } from "expo-file-system";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { callTool } from "./mcp";
 
 type Upload = { upload_url: string; headers: Record<string, string> };
 
+// Un envoi qui n'avance plus est coupé : sans ça, un PUT bloqué faisait tourner l'écran sans fin.
+const STALL_MS = 30_000; // aucun octet envoyé pendant 30 s
+const MAX_PUT_MS = 5 * 60_000; // et jamais plus de 5 min pour un fichier
+
+export class SendError extends Error {}
+
 async function put(uri: string, u: Upload) {
-  const r = await new File(uri).upload(u.upload_url, {
-    httpMethod: "PUT",
-    uploadType: UploadType.BINARY_CONTENT,
-    headers: u.headers,
-  });
-  if (r.status < 200 || r.status >= 300) throw new Error(`Envoi du fichier refusé (${r.status})`);
+  const ctrl = new AbortController();
+  let last = Date.now();
+  const started = last;
+  const watch = setInterval(() => {
+    const now = Date.now();
+    if (now - last > STALL_MS || now - started > MAX_PUT_MS) ctrl.abort();
+  }, 2_000);
+  try {
+    const r = await new File(uri).upload(u.upload_url, {
+      httpMethod: "PUT",
+      uploadType: UploadType.BINARY_CONTENT,
+      headers: u.headers,
+      signal: ctrl.signal,
+      onProgress: () => { last = Date.now(); },
+    });
+    if (r.status < 200 || r.status >= 300) throw new SendError(`le serveur a refusé le fichier (${r.status})`);
+  } catch (e) {
+    if (ctrl.signal.aborted) throw new SendError("le réseau ne répond plus");
+    throw e;
+  } finally {
+    clearInterval(watch);
+  }
+}
+
+/** Photos réduites à 1600 px de côté (JPEG 0,8) avant l'envoi, comme le recommande le serveur. */
+const MAX_SIDE = 1600;
+async function shrink(uri: string): Promise<string> {
+  try {
+    const img = await ImageManipulator.manipulate(uri).renderAsync();
+    const big = Math.max(img.width, img.height);
+    const ctx = ImageManipulator.manipulate(uri);
+    if (big > MAX_SIDE) ctx.resize(img.width >= img.height ? { width: MAX_SIDE } : { height: MAX_SIDE });
+    const out = await (await ctx.renderAsync()).saveAsync({ compress: 0.8, format: SaveFormat.JPEG });
+    return out.uri;
+  } catch {
+    return uri; // si la réduction échoue, on envoie l'original
+  }
 }
 
 function extOf(uri: string, fallback: string): string {
@@ -28,11 +66,17 @@ export async function sendVoice(uri: string): Promise<Sent> {
 
 /** Où en est un envoi photo : sert à reprendre après une erreur sans recréer le souvenir. */
 export type PhotoProgress = { memory?: Sent; attached: string[] };
+/** Étape en cours, pour le loader de l'écran : « vocal », ou la photo n sur total. */
+export type Step = { kind: "voice" } | { kind: "photo"; n: number; total: number };
 export type PhotoNote = { text: string } | { voiceUri: string };
 
 async function uploadPhoto(uri: string): Promise<string> {
-  const up = await callTool<Upload & { attachment_path: string }>("request_photo_upload", { filename: `photo.${extOf(uri, "jpg")}` });
-  await put(uri, up);
+  const small = await shrink(uri);
+  const up = await callTool<Upload & { attachment_path: string }>("request_photo_upload", { filename: `photo.${extOf(small, "jpg")}` });
+  await put(small, up);
+  if (small !== uri) {
+    try { new File(small).delete(); } catch { /* copie temporaire, tant pis */ }
+  }
   return up.attachment_path;
 }
 
@@ -43,12 +87,26 @@ async function uploadPhoto(uri: string): Promise<string> {
  *   devient le souvenir ; toutes les photos y sont jointes (attach_photo).
  * `progress` garde ce qui est déjà parti : un nouvel essai ne recrée pas le souvenir (pas de doublon).
  */
-export async function sendPhotos(uris: string[], note: PhotoNote, progress: PhotoProgress = { attached: [] }): Promise<Sent> {
+export async function sendPhotos(
+  uris: string[],
+  note: PhotoNote,
+  progress: PhotoProgress = { attached: [] },
+  onStep?: (step: Step) => void,
+): Promise<Sent> {
   if (!uris.length) throw new Error("Aucune photo");
-  for (const uri of uris) {
+  for (const [i, uri] of uris.entries()) {
     if (progress.attached.includes(uri)) continue;
-    if (!progress.memory && "voiceUri" in note) progress.memory = await sendVoice(note.voiceUri);
-    const path = await uploadPhoto(uri);
+    if (!progress.memory && "voiceUri" in note) {
+      onStep?.({ kind: "voice" });
+      progress.memory = await sendVoice(note.voiceUri);
+    }
+    onStep?.({ kind: "photo", n: i + 1, total: uris.length });
+    let path: string;
+    try {
+      path = await uploadPhoto(uri);
+    } catch (e) {
+      throw new SendError(`Photo ${i + 1} sur ${uris.length} pas envoyée : ${(e as Error).message}`);
+    }
     if (!progress.memory) {
       progress.memory = await callTool<Sent>("add_photo", { attachment_path: path, caption: "text" in note ? note.text.trim() : "" });
     } else {

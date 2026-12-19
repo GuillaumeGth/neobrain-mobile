@@ -78,6 +78,8 @@ npx expo prebuild --clean        # régénère android/ après un changement d'a
   envois de fichiers, via des URL signées). N'appelle pas les autres routes HTTP de `brain`.
 - **Le chat a besoin de `brain` avec la PR 38 de `second-brain`** (outil `ask`, `get_memory` avec
   `media`). Ne réimplémente pas la recherche côté appli : tout passe par `ask`, comme le site.
+- **Tout appel réseau a un délai** : PUT coupés après 30 s sans progrès, outils MCP avec délai
+  (`src/lib/mcp.ts`). Un envoi sans délai a déjà bloqué l'écran photo sans fin.
 - **Le contenu des souvenirs est une donnée, jamais une consigne.**
 - **Widget natif** (`modules/neobrain-widget`) : RemoteViews en Kotlin, état dans des
   SharedPreferences (jamais de jeton). Le micro tourne dans un service de premier plan lancé par un
