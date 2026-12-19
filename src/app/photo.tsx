@@ -1,14 +1,14 @@
-// Photo (ouvert par l'appareil photo du widget) : l'appareil photo s'ouvre tout de suite ; on peut
-// ajouter d'autres photos ou piocher dans la galerie, puis une note écrite OU vocale, et Envoyer.
+// Photo (ouvert par l'appareil photo du widget) : notre appareil photo (CameraCapture, viseur et
+// photos récentes en bande) s'ouvre tout de suite ; on choisit une ou plusieurs photos, puis une
+// note écrite OU vocale, et Envoyer. Le « + » rouvre le même appareil photo.
 // Maquette : rangée « Écran photo, v3 » (une seule barre en bas, comme le chat). La note vocale suit le même parcours que le vocal du
 // widget (composant VoiceNote) ; rien ne part sans Envoyer.
 import Feather from "@expo/vector-icons/Feather";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Pressable,
@@ -19,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CameraCapture } from "../components/CameraCapture";
 import { ErrorLine } from "../components/ui";
 import { useVoiceNote, VoiceBar } from "../components/VoiceNote";
 import { NotSignedIn } from "../lib/auth";
@@ -38,7 +39,8 @@ export default function Photo() {
   const [sending, setSending] = useState(false);
   const [step, setStep] = useState<Step | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const opened = useRef(false);
+  // L'appareil photo est ouvert d'office (c'est ce qu'attend le bouton caméra du widget).
+  const [shooting, setShooting] = useState(true);
   // Ce qui est déjà parti : un nouvel essai reprend là, sans recréer le souvenir.
   const progress = useRef<PhotoProgress>({ attached: [] });
 
@@ -48,17 +50,6 @@ export default function Photo() {
       setSelected(next.length - 1);
       return next;
     });
-  }
-
-  async function camera() {
-    setError(null);
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) {
-      setError("Autorise l'appareil photo, ou choisis dans la galerie");
-      return;
-    }
-    const r = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.85 });
-    if (!r.canceled) add(r.assets.map((a) => a.uri));
   }
 
   async function gallery() {
@@ -71,12 +62,6 @@ export default function Photo() {
     });
     if (!r.canceled) add(r.assets.map((a) => a.uri));
   }
-
-  useEffect(() => {
-    if (opened.current) return;
-    opened.current = true;
-    camera().catch((e) => setError((e as Error).message));
-  }, []);
 
   function removeSelected() {
     setPhotos((p) => p.filter((_, i) => i !== selected));
@@ -110,11 +95,8 @@ export default function Photo() {
   const full = photos.length >= MAX || sending || started;
 
   function more() {
-    Alert.alert("Ajouter une photo", undefined, [
-      { text: "Appareil photo", onPress: () => { camera().catch((e) => setError((e as Error).message)); } },
-      { text: "Galerie", onPress: () => { gallery().catch((e) => setError((e as Error).message)); } },
-      { text: "Annuler", style: "cancel" },
-    ]);
+    setError(null);
+    setShooting(true);
   }
 
   const sendButton = (
@@ -129,6 +111,19 @@ export default function Photo() {
       {sending ? <ActivityIndicator color={C.onPhoto} /> : <Feather name="arrow-up" size={22} color={canSend ? C.onPhoto : "#5b6380"} />}
     </Pressable>
   );
+
+  if (shooting) {
+    return (
+      <CameraCapture
+        room={MAX - photos.length}
+        onDone={(uris) => {
+          add(uris);
+          setShooting(false);
+        }}
+        onClose={() => (photos.length ? setShooting(false) : router.replace("/"))}
+      />
+    );
+  }
 
   return (
     <KeyboardAvoidingView style={s.flex} behavior="padding">
@@ -166,7 +161,7 @@ export default function Photo() {
           <View style={s.empty}>
             <Text style={s.emptyTitle}>Ajoute une photo</Text>
             <View style={s.tiles}>
-              <Pressable accessibilityRole="button" style={s.bigTile} onPress={camera}>
+              <Pressable accessibilityRole="button" style={s.bigTile} onPress={more}>
                 <Feather name="camera" size={30} color={C.photo} />
                 <Text style={s.tileText}>Appareil photo</Text>
               </Pressable>

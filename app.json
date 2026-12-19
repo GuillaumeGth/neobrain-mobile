@@ -44,7 +44,26 @@
         }
       ],
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "NeoBrain utilise l'appareil photo pour ajouter des photos à tes souvenirs.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "NeoBrain affiche tes photos récentes pour que tu puisses les ajouter à tes souvenirs.",
+          "savePhotosPermission": "NeoBrain n'enregistre rien dans ta galerie.",
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ]
     ],
     "scheme": "neobrain",
     "backgroundColor": "#03040b",

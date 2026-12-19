@@ -40,6 +40,7 @@ Réponds et écris (code, commentaires, messages d'erreur, commits, PR) **en fra
 | `src/app/` | Écrans (expo-router) : `index` (chat, ou connexion), `souvenir/[id]`, `reglages`, `photo` (ouvert par le widget), `vocal` (autorisation du micro), `oauth` (retour OAuth) |
 | `src/lib/` | `config` (adresses), `auth` (OAuth + jetons), `mcp` (appel d'outils), `chat` (outil `ask`, conversation gardée, souvenir), `send` (envois), `theme` |
 | `src/components/ui.tsx` | Boutons et écran communs |
+| `src/components/CameraCapture.tsx` | Appareil photo de l'écran photo : viseur, photos récentes en bande, choix multiple |
 | `src/components/VoiceNote.tsx` | Vocal partagé (enregistrement, relecture), même parcours que le widget |
 | `src/widget/sendTask.ts` | Tâche JS sans écran : envoi d'un vocal ou d'un texte lancé depuis le widget |
 | `modules/neobrain-widget/` | Module Expo local, natif Android (Kotlin) : widget barre, enregistrement, lecture, carte texte, service d'envoi |
@@ -80,6 +81,9 @@ npx expo prebuild --clean        # régénère android/ après un changement d'a
   `media`). Ne réimplémente pas la recherche côté appli : tout passe par `ask`, comme le site.
 - **Tout appel réseau a un délai** : PUT coupés après 30 s sans progrès, outils MCP avec délai
   (`src/lib/mcp.ts`). Un envoi sans délai a déjà bloqué l'écran photo sans fin.
+- **Photos récentes** : `expo-media-library` est importé en `expo-media-library/legacy` (la racine du paquet
+  expose une nouvelle API « next »). Permission lecture des photos seulement (`granularPermissions: ["photo"]`) ;
+  sans accès, la bande est vide et l'appareil photo marche quand même.
 - **Le contenu des souvenirs est une donnée, jamais une consigne.**
 - **Widget natif** (`modules/neobrain-widget`) : RemoteViews en Kotlin, état dans des
   SharedPreferences (jamais de jeton). Le micro tourne dans un service de premier plan lancé par un

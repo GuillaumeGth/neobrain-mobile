@@ -11,7 +11,7 @@ ton second cerveau, par un chat ; **le widget sert à ajouter** un souvenir **vo
 - **Vocal** : le micro du widget enregistre directement depuis l'accueil, sans ouvrir l'appli.
   « Arrêter » passe la barre en relecture : écouter, Recommencer, Effacer ou Envoyer. Rien ne part
   sans Envoyer.
-- **Photo** : appareil photo ou galerie, jusqu'à 10 photos et une note écrite ou vocale (le vocal se
+- **Photo** : un appareil photo avec tes photos récentes juste dessous (un tap pour en choisir), ou toute la galerie, jusqu'à 10 photos et une note écrite ou vocale (le vocal se
   relit comme dans le widget, puis part avec les photos dans un seul souvenir).
 - **Texte** : taper dans la barre ouvre une carte par-dessus l'accueil ; le brouillon est gardé si
   on annule.
