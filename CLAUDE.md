@@ -44,7 +44,7 @@ Réponds et écris (code, commentaires, messages d'erreur, commits, PR) **en fra
 | `src/widget/sendTask.ts` | Tâche JS sans écran : envoi d'un vocal ou d'un texte lancé depuis le widget |
 | `modules/neobrain-widget/` | Module Expo local, natif Android (Kotlin) : widget barre, enregistrement, lecture, carte texte, service d'envoi |
 | `app.json` | Config Expo : schéma `neobrain`, paquet, permissions, plugins (dont le widget) |
-| `assets/` | Icônes, aperçu du widget |
+| `assets/` | Icônes (logo cerveau vu de dessus, le même que le site ; `icon.png` est l’original 1024 px), aperçu du widget |
 
 `android/` et `ios/` sont **générés** par `npx expo prebuild` et ignorés par git : ne les modifie
 jamais à la main, passe par `app.json` et les plugins.
