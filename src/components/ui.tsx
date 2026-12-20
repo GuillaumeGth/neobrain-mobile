@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { C } from "../lib/theme";
+import { C, F } from "../lib/theme";
 
 type Kind = "voice" | "photo" | "outline" | "danger";
 
@@ -57,6 +57,6 @@ export function ErrorLine({ message }: { message: string | null }) {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 24, gap: 20 },
   pill: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 999, borderWidth: 1.5, paddingHorizontal: 20 },
-  label: { fontWeight: "600" },
-  error: { color: C.danger, fontSize: 15, textAlign: "center" },
+  label: { fontFamily: F.semi },
+  error: { color: C.danger, fontFamily: F.body, fontSize: 15, textAlign: "center" },
 });

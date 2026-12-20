@@ -37,9 +37,11 @@ Réponds et écris (code, commentaires, messages d'erreur, commits, PR) **en fra
 | Chemin | Contenu |
 |---|---|
 | `index.ts` | Point d'entrée : enregistre la tâche d'envoi du widget (`NeoBrainWidgetSend`), puis lance expo-router |
-| `src/app/` | Écrans (expo-router) : `index` (chat, ou connexion), `souvenir/[id]`, `reglages`, `photo` (ouvert par le widget), `vocal` (autorisation du micro), `oauth` (retour OAuth) |
-| `src/lib/` | `config` (adresses), `auth` (OAuth + jetons), `mcp` (appel d'outils), `chat` (outil `ask`, conversation gardée, souvenir), `send` (envois), `theme` |
+| `src/app/` | Écrans (expo-router) : `index` (chat, ou connexion), `souvenir/[id]`, `photos` (photos d'une réponse en grand), `reglages`, `photo` (ouvert par le widget), `vocal` (autorisation du micro), `oauth` (retour OAuth) |
+| `src/lib/` | `config` (adresses), `auth` (OAuth + jetons), `mcp` (appel d'outils), `chat` (outil `ask`, conversation gardée, souvenir, « Il y a un an »), `send` (envois), `theme` (couleurs et polices), `viewer` (photos passées à `/photos`) |
 | `src/components/ui.tsx` | Boutons et écran communs |
+| `src/components/Constellation.tsx` | Fond étoilé façon graphe (et logo en points), scintillement coupé si « réduire les animations » |
+| `src/components/AskBar.tsx`, `Wave.tsx` | Barre de question du chat (liseré dégradé), onde dessinée d'un vocal |
 | `src/components/CameraCapture.tsx` | Appareil photo de l'écran photo : viseur, photos récentes en bande, choix multiple |
 | `src/components/Toast.tsx` | Toast discret (3 s, sans bouton) : réseau lent, pas de réseau, souvenir ajouté |
 | `src/components/VoiceNote.tsx` | Vocal partagé (enregistrement, relecture), même parcours que le widget |
@@ -78,6 +80,15 @@ npx expo prebuild --clean        # régénère android/ après un changement d'a
   `EXPO_OFFLINE=1 npx expo install <paquet>`.
 - **Les jetons `sbo_` ne valent que pour `/mcp`** : tout passe par des outils MCP (y compris les
   envois de fichiers, via des URL signées). N'appelle pas les autres routes HTTP de `brain`.
+- **Polices** : Inter (texte) et Space Grotesk (titres) sont **embarquées** par le plugin `expo-font`
+  d'`app.json` ; le `fontFamily` est le nom du fichier (`F` de `src/lib/theme.ts`). Pas de
+  `fontWeight` avec ces polices : chaque graisse est sa propre famille. Ajouter une graisse = l'ajouter
+  au plugin, puis `npx expo prebuild --clean`.
+- **Dégradés et ombres** en style natif (`backgroundImage: "linear-gradient(…)"`, `boxShadow`) :
+  nouvelle architecture de React Native, sans `expo-linear-gradient`.
+- **Photos dans le chat** : `ask { media: true }` (PR 45 de `second-brain`) ajoute à chaque citation
+  ses `media` (adresses signées 10 min). Une réponse relue plus tard redemande ses médias par
+  `get_memory` (`useFreshCitations`). Sans cette PR déployée, le chat marche sans photos.
 - **Le chat a besoin de `brain` avec la PR 38 de `second-brain`** (outil `ask`, `get_memory` avec
   `media`). Ne réimplémente pas la recherche côté appli : tout passe par `ask`, comme le site.
 - **Tout appel réseau a un délai** : PUT coupés après 30 s sans progrès, outils MCP avec délai
