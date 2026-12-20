@@ -1,6 +1,6 @@
 # Connexion OAuth et outils MCP de NeoBrain
 
-Le serveur est la fonction Supabase `brain` du dépôt `GuillaumeGth/second-brain`
+Le serveur est la fonction Supabase `brain` du dépôt `NeoBrainOrg/neobrain` (ex-`second-brain`)
 (doc serveur : `docs/agents/oauth-mcp.md` et `architecture.md` de ce dépôt). Adresses dans
 `src/lib/config.ts` (rien de secret).
 
@@ -46,4 +46,4 @@ Les adresses de lecture de `get_memory` expirent aussi : redemande le souvenir p
 
 Si un outil manque (« Unknown tool »), ou si `get_memory` ne renvoie pas `media`, la fonction
 `brain` déployée est plus ancienne que la PR 37 (outils vocaux) ou la PR 38 (`ask`, médias) de
-`second-brain` : il faut la redéployer, avec l'accord de Guillaume.
+`neobrain` : il faut la redéployer, avec l'accord de Guillaume.

@@ -1,6 +1,6 @@
 # NeoBrain mobile
 
-Appli mobile de [NeoBrain](https://github.com/GuillaumeGth/second-brain). **L'appli sert à lire**
+Appli mobile de [NeoBrain](https://github.com/NeoBrainOrg/neobrain). **L'appli sert à lire**
 ton second cerveau, par un chat ; **le widget sert à ajouter** un souvenir **vocal**, **photo** ou
 **texte**, depuis une barre sur l'écran d'accueil Android.
 

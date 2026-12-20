@@ -7,7 +7,9 @@ graphe sur mobile. Une seule appli Expo (React Native,
 TypeScript) pour Android et iOS ; seul le widget est propre à chaque système (Android d'abord).
 
 Le serveur (Supabase, fonction `brain`, MCP, OAuth) vit dans un autre dépôt :
-`GuillaumeGth/second-brain`. Ce dépôt n'a **aucun** code serveur.
+`NeoBrainOrg/neobrain` (ex-`second-brain`). Ce dépôt n'a **aucun** code serveur.
+Les deux dépôts sont dans l'organisation GitHub `NeoBrainOrg` depuis le 20 déc. 2026 (ce dépôt
+était `GuillaumeGth/neobrain-mobile` ; les anciennes adresses, releases d'APK comprises, redirigent).
 
 Réponds et écris (code, commentaires, messages d'erreur, commits, PR) **en français**.
 
@@ -78,7 +80,7 @@ npx expo prebuild --clean        # régénère android/ après un changement d'a
   `EXPO_OFFLINE=1 npx expo install <paquet>`.
 - **Les jetons `sbo_` ne valent que pour `/mcp`** : tout passe par des outils MCP (y compris les
   envois de fichiers, via des URL signées). N'appelle pas les autres routes HTTP de `brain`.
-- **Le chat a besoin de `brain` avec la PR 38 de `second-brain`** (outil `ask`, `get_memory` avec
+- **Le chat a besoin de `brain` avec la PR 38 de `neobrain`** (outil `ask`, `get_memory` avec
   `media`). Ne réimplémente pas la recherche côté appli : tout passe par `ask`, comme le site.
 - **Tout appel réseau a un délai** : PUT coupés après 30 s sans progrès, outils MCP avec délai
   (`src/lib/mcp.ts`). Un envoi sans délai a déjà bloqué l'écran photo sans fin.
