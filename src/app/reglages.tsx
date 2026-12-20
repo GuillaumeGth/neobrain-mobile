@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Pill, Screen } from "../components/ui";
 import { signOut } from "../lib/auth";
 import { clearTurns } from "../lib/chat";
-import { C } from "../lib/theme";
+import { C, F } from "../lib/theme";
 
 export default function Reglages() {
   const [cleared, setCleared] = useState(false);
@@ -46,6 +46,6 @@ export default function Reglages() {
 const s = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 6, marginLeft: -12 },
   back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  title: { color: C.ink, fontSize: 22, fontWeight: "600" },
-  text: { color: C.mute, fontSize: 15, lineHeight: 22 },
+  title: { color: C.ink, fontFamily: F.title, fontSize: 22 },
+  text: { color: C.mute, fontFamily: F.body, fontSize: 15, lineHeight: 22 },
 });

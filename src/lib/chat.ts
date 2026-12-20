@@ -4,7 +4,17 @@
 import { File, Paths } from "expo-file-system";
 import { callTool } from "./mcp";
 
-export type AskCitation = { n: number; memory_id: string; occurred_at: string | null; created_at: string; excerpt: string };
+export type AskCitation = {
+  n: number;
+  memory_id: string;
+  occurred_at: string | null;
+  created_at: string;
+  excerpt: string;
+  /** voice, photo, text, whatsapp… (brain avec la PR 45 de second-brain). */
+  source?: string;
+  /** Photos et vocal du souvenir (adresses signées 10 min), avec `ask { media: true }`. */
+  media?: Media[];
+};
 export type AskFiche = { f: number; person_id: string; name: string };
 export type AskResult = {
   answer: string;
@@ -13,7 +23,8 @@ export type AskResult = {
   fiches?: AskFiche[];
   insufficient: boolean;
 };
-export type Turn = { id: string; question: string; result?: AskResult; error?: string };
+/** `at` : quand la réponse est arrivée (les adresses des médias expirent au bout de 10 min). */
+export type Turn = { id: string; question: string; result?: AskResult; error?: string; at?: number };
 
 /** Retire les renvois [n] du texte (même règle que stripRefs de brain/ask.ts et du site). */
 export function stripRefs(text: string): string {
@@ -29,7 +40,8 @@ export function chatHistory(turns: Turn[], max = 4): { question: string; answer:
 }
 
 export async function askBrain(question: string, before: Turn[]): Promise<AskResult> {
-  const r = await callTool<AskResult>("ask", { question: question.trim(), history: chatHistory(before) });
+  // media: true → les photos et le vocal des souvenirs cités, pour les afficher sous la réponse.
+  const r = await callTool<AskResult>("ask", { question: question.trim(), history: chatHistory(before), media: true });
   return { ...r, answer: stripRefs(r.answer ?? ""), citations: r.citations ?? [], sources: r.sources ?? [] };
 }
 
@@ -84,6 +96,53 @@ export type Memory = {
 
 export async function getMemory(id: string): Promise<Memory> {
   return await callTool<Memory>("get_memory", { id, media: true });
+}
+
+/** Genre d'un souvenir pour ses cartes : vocal, photo ou texte. */
+export function memoryKind(source: string | undefined, media: Media[] | undefined): "voice" | "photo" | "text" {
+  if (source === "voice" || media?.some((m) => m.kind === "audio")) return "voice";
+  if (source === "photo" || media?.some((m) => m.kind === "image")) return "photo";
+  return "text";
+}
+
+/** Durée de validité des adresses signées, avec une marge. */
+export const MEDIA_TTL_MS = 9 * 60_000;
+
+/** Souvenirs de l'an dernier autour d'aujourd'hui (carte « Il y a un an » de l'accueil). */
+export type TimelineMemory = {
+  id: string;
+  content: string;
+  source: string;
+  occurred_at: string | null;
+  created_at: string;
+  attachment_path?: string | null;
+  metadata?: { attachments?: unknown[] } | null;
+  places?: string[] | null;
+};
+
+function isoDay(d: Date): string {
+  return d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }); // AAAA-MM-JJ
+}
+
+/**
+ * Le souvenir à montrer « il y a un an » : `get_timeline` sur l'an dernier, de J-3 à J+3, le plus
+ * proche du jour, une photo de préférence. Puis `get_memory { media: true }` pour ses photos.
+ * Rien (null) s'il n'y a aucun souvenir ces jours-là.
+ */
+export async function oneYearAgo(now = new Date()): Promise<{ memory: Memory; photos: Media[] } | null> {
+  const day = new Date(now);
+  day.setFullYear(day.getFullYear() - 1);
+  const from = new Date(day.getTime() - 3 * 86_400_000);
+  const to = new Date(day.getTime() + 3 * 86_400_000);
+  const r = await callTool<{ memories?: TimelineMemory[] }>("get_timeline", { from: isoDay(from), to: isoDay(to), limit: 100 });
+  const list = (r.memories ?? []).filter((m) => m && m.id && (m.content ?? "").trim());
+  if (list.length === 0) return null;
+  const hasPhoto = (m: TimelineMemory) => m.source === "photo" || /\.(jpe?g|png|webp|heic|heif)$/i.test(m.attachment_path ?? "") ||
+    (Array.isArray(m.metadata?.attachments) && m.metadata!.attachments!.length > 0);
+  const gap = (m: TimelineMemory) => Math.abs(new Date(m.occurred_at ?? m.created_at).getTime() - day.getTime());
+  const best = [...list].sort((a, b) => Number(hasPhoto(b)) - Number(hasPhoto(a)) || gap(a) - gap(b))[0];
+  const memory = await getMemory(best.id);
+  return { memory, photos: (memory.media ?? []).filter((m) => m.kind === "image") };
 }
 
 // --- Dates en français, heure de Paris ----------------------------------------------------------
