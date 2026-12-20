@@ -7,7 +7,9 @@ graphe sur mobile. Une seule appli Expo (React Native,
 TypeScript) pour Android et iOS ; seul le widget est propre à chaque système (Android d'abord).
 
 Le serveur (Supabase, fonction `brain`, MCP, OAuth) vit dans un autre dépôt :
-`GuillaumeGth/second-brain`. Ce dépôt n'a **aucun** code serveur.
+`NeoBrainOrg/neobrain` (ex-`second-brain`). Ce dépôt n'a **aucun** code serveur.
+Les deux dépôts sont dans l'organisation GitHub `NeoBrainOrg` depuis le 20 déc. 2026 (ce dépôt
+était `GuillaumeGth/neobrain-mobile` ; les anciennes adresses, releases d'APK comprises, redirigent).
 
 Réponds et écris (code, commentaires, messages d'erreur, commits, PR) **en français**.
 
@@ -86,10 +88,10 @@ npx expo prebuild --clean        # régénère android/ après un changement d'a
   au plugin, puis `npx expo prebuild --clean`.
 - **Dégradés et ombres** en style natif (`backgroundImage: "linear-gradient(…)"`, `boxShadow`) :
   nouvelle architecture de React Native, sans `expo-linear-gradient`.
-- **Photos dans le chat** : `ask { media: true }` (PR 45 de `second-brain`) ajoute à chaque citation
+- **Photos dans le chat** : `ask { media: true }` (PR 45 de `neobrain`) ajoute à chaque citation
   ses `media` (adresses signées 10 min). Une réponse relue plus tard redemande ses médias par
   `get_memory` (`useFreshCitations`). Sans cette PR déployée, le chat marche sans photos.
-- **Le chat a besoin de `brain` avec la PR 38 de `second-brain`** (outil `ask`, `get_memory` avec
+- **Le chat a besoin de `brain` avec la PR 38 de `neobrain`** (outil `ask`, `get_memory` avec
   `media`). Ne réimplémente pas la recherche côté appli : tout passe par `ask`, comme le site.
 - **Tout appel réseau a un délai** : PUT coupés après 30 s sans progrès, outils MCP avec délai
   (`src/lib/mcp.ts`). Un envoi sans délai a déjà bloqué l'écran photo sans fin.

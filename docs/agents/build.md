@@ -6,7 +6,7 @@ Android Studio (SDK Android et JDK fournis).
 ## Première fois
 
 ```bash
-git clone https://github.com/GuillaumeGth/neobrain-mobile && cd neobrain-mobile
+git clone https://github.com/NeoBrainOrg/neobrain-mobile && cd neobrain-mobile
 npm ci
 # Téléphone branché en USB, « Débogage USB » activé (Options pour les développeurs)
 npx expo run:android
