@@ -36,7 +36,7 @@
       android:layout_marginStart="10dp"
       android:ellipsize="end"
       android:maxLines="1"
-      android:text="Un souvenir…"
+      android:text="NeoBrain…"
       android:textColor="@color/nb_mute"
       android:textSize="16sp" />
   </LinearLayout>

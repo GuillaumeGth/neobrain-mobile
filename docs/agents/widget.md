@@ -25,6 +25,9 @@ champ de texte) ; la photo ouvre l'appli.
 
 ### Parcours
 
+Au repos, la barre affiche le logo cerveau (`drawable-xxhdpi/nb_ic_logo.png`, tiré de `assets/icon.png`)
+et le texte « NeoBrain… » (choix de Guillaume, 20 déc. 2026).
+
 - **Repos** : barre → carte texte ; caméra → `neobrain://photo` ; micro → `VoiceService` (RECORD).
   Si le micro n'est pas encore autorisé, le micro ouvre `neobrain://vocal` (l'appli le demande).
 - **Pas connecté** (`setSignedIn(false)`) : tout tap ouvre l'appli.
