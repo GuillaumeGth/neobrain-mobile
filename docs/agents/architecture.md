@@ -7,14 +7,31 @@ chat ; **le widget sert à ajouter** (vocal, texte, photo). Pas de graphe sur mo
 
 | Route | Lien profond | Rôle |
 |---|---|---|
-| `/` (`index.tsx`) | `neobrain://` | Connexion si besoin ; sinon le **chat** avec le brain (suggestions au démarrage, sources repliées sous chaque réponse, roue dentée vers les réglages). Paramètres `sent=photo&n=…` : toast « Souvenir ajouté avec n photos » après un envoi photo |
-| `/souvenir/[id]` | | Un souvenir ouvert depuis une source : date de contexte et heure de saisie, vocal à écouter, photos, texte, personnes/lieux/étiquettes |
+| `/` (`index.tsx`) | `neobrain://` | Connexion si besoin (fond étoilé, accroche) ; sinon le **chat** avec le brain. Conversation vide : salutation selon l'heure, carte « Il y a un an », pistes à toucher. Pendant la recherche, une constellation s'allume. Réponse : photos des souvenirs cités en mosaïque au-dessus, noms des proches (fiches) mis en avant, sources en cartes qu'on fait défiler (photo, vocal jouable sur place, texte). Paramètres `sent=photo&n=…` : toast « Souvenir ajouté avec n photos » après un envoi photo |
+| `/photos` | | Les photos d'une réponse (ou d'un souvenir) en grand, qu'on fait défiler ; la carte du bas ouvre le souvenir. Les photos arrivent par `src/lib/viewer.ts` (adresses trop longues pour l'URL) |
+| `/souvenir/[id]` | | Un souvenir ouvert depuis une source : photo en grand en haut (défilement s'il y en a plusieurs, toucher = `/photos`), date en titre, heure de saisie, vocal avec son onde, texte, lieux (vert), personnes (initiale), étiquettes (lavande) |
 | `/reglages` | | Effacer la conversation, se déconnecter |
 | `/photo` | `neobrain://photo` | Ouvert par l'appareil photo du widget. S'ouvre sur **notre appareil photo** (`CameraCapture`, maquette « Appareil photo avec la galerie dessous », 20 déc. 2026) : viseur `expo-camera`, photos récentes en bande (`expo-media-library/legacy`, 60 dernières), tap = choisir (numéro orange), déclencheur = prendre et rester sur le viseur, « n → » = continuer, icône galerie = toute la galerie (`expo-image-picker`). Puis l'écran « Écran photo, v3 » : la photo prend la place, vignettes et « + » (rouvre l'appareil photo) dessous, puis **une seule barre comme celle du chat** : note, micro, flèche d'envoi ronde (grise sans photo). Note écrite OU vocale (le micro n'apparaît que si la note est vide ; le vocal remplace la barre et garde la flèche). Fermer l'appareil photo sans rien choisir ramène au chat. `KeyboardAvoidingView` (`padding`) pour que le clavier ne cache pas la barre |
 | `/vocal` | `neobrain://vocal` | Ouvert par le widget quand le micro n'est pas encore autorisé : demande l'accès, rafraîchit le widget, revient au chat. Plus d'enregistrement dans l'appli |
 | `/oauth` | `neobrain://oauth` | Retour de la page de consentement ; redirige vers `/` |
 
 ## Le chat (`src/lib/chat.ts`)
+
+**Habillage « constellation »** (maquette validée le 20 déc. 2026, rangée « Refonte de l'appli ») :
+couleurs du graphe du site (bleu = vocal, orange = photo, lavande = texte, vert = lieux), titres en
+Space Grotesk, texte en Inter (polices embarquées, voir `CLAUDE.md`). Le fond étoilé
+(`Constellation`) est tiré au sort de façon déterministe ; il ne scintille pas si le téléphone
+demande de réduire les animations. L'onde d'un vocal est dessinée, pas calculée sur le son.
+
+- **Photos** : `ask` est appelé avec `media: true` ; chaque citation porte ses `media`. Les adresses
+  expirent au bout de 10 min : chaque échange garde l'heure de sa réponse (`at`) et, relu plus tard,
+  redemande par `get_memory` les seuls souvenirs qui avaient des médias.
+- **« Il y a un an »** : `oneYearAgo()` lit `get_timeline` de J-3 à J+3 l'an dernier, prend le plus
+  proche du jour (une photo de préférence), puis `get_memory { media: true }`. Rien s'il n'y a rien.
+  Résultat gardé 9 min. Pas de carte en cas d'erreur.
+- Non fait par rapport à la maquette, faute de donnée côté serveur : le prénom dans la salutation,
+  les souvenirs trouvés qui apparaissent pendant la recherche (`ask` ne diffuse pas), « Souvenirs
+  liés » sous un souvenir, le bouton Partager de la photo en grand.
 
 - **Même logique que le chat du site** : l'outil MCP `ask` appelle `ask()` de `brain/ask.ts`
   (recherche, fiches personnes, dates relatives, ton). Seule l'interface est refaite.
