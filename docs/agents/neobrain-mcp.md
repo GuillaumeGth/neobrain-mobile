@@ -37,7 +37,7 @@ Le serveur est la fonction Supabase `brain` du dépôt `NeoBrainOrg/neobrain` (e
 | `add_photo` | `{ attachment_path, caption }` | `id` du souvenir |
 | `attach_photo` | `{ memory_id, attachment_path }` | photo ajoutée au souvenir |
 | `add_memory` | `{ content, source: "text", extract: true }` | `id` |
-| `ask` | `{ question, history?, media: true }` (≤ 6 échanges `{question, answer}`, l'appli en envoie 4) | `answer`, `citations[{ n, memory_id, occurred_at, created_at, excerpt, source, media }]`, `fiches`, `insufficient`. `source` et `media` (photos et vocal du souvenir, adresses signées 10 min) viennent de la PR 45 de `second-brain` |
+| `ask` | `{ question, history?, media: true }` (≤ 6 échanges `{question, answer}`, l'appli en envoie 4) | `answer`, `citations[{ n, memory_id, occurred_at, created_at, excerpt, source, media }]`, `fiches`, `insufficient`. `source` et `media` (photos et vocal du souvenir, adresses signées 10 min) viennent de la PR 45 de `neobrain` |
 | `get_timeline` | `{ from, to, limit }` (dates `AAAA-MM-JJ`) | `memories[]` de la période (avec `attachment_path`, `metadata`) : carte « Il y a un an » de l'accueil (de J-3 à J+3 l'an dernier, une photo de préférence) |
 | `get_memory` | `{ id, media: true }` | le souvenir, plus `media[{ path, kind: "audio" \| "image" \| "file", url, expires_in_s }]` (adresses de lecture signées, 10 min) |
 
