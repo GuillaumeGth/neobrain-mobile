@@ -7,7 +7,8 @@ ton second cerveau, par un chat ; **le widget sert à ajouter** un souvenir **vo
 - **Chat** : le même que sur le site (mêmes réponses, mêmes fiches personnes, « hier », « la semaine
   dernière »…), dans un habillage « constellation » (fond étoilé du graphe, titres en Space Grotesk).
   L'accueil propose un souvenir « Il y a un an » et des pistes (Ma semaine, Mes photos du mois…).
-  Pendant la recherche, une constellation s'allume. Les **photos** des souvenirs cités s'affichent
+  Pendant la recherche, une constellation s'allume et des mots farfelus défilent (« Gamberge… »,
+  « Madeleinise… », parfois « Pondering… »), un toutes les 3 s. Les **photos** des souvenirs cités s'affichent
   au-dessus de la réponse (toucher = plein écran), les sources sont des cartes qu'on fait défiler
   (photo, vocal à écouter, texte) ; une carte ouvre le souvenir (photo en grand, vocal avec son onde,
   lieux, personnes, étiquettes). La conversation est gardée entre deux ouvertures ; on l'efface dans

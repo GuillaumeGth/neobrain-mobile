@@ -23,6 +23,13 @@ Space Grotesk, texte en Inter (polices embarquées, voir `CLAUDE.md`). Le fond �
 (`Constellation`) est tiré au sort de façon déterministe ; il ne scintille pas si le téléphone
 demande de réduire les animations. L'onde d'un vocal est dessinée, pas calculée sur le son.
 
+**Pendant que le chat réfléchit** (choix de Guillaume, 21 déc. 2026) : sous la constellation, un mot
+farfelu change toutes les 3 s (`ThinkingWords`), en JetBrains Mono, logo à points qui pulse. Liste dans
+`src/lib/thinkingWords.ts`, identique à celle du site (`web/src/lib/thinkingWords.ts` de `neobrain`) :
+surtout du français autour de la mémoire, ~1 sur 5 en anglais à la Claude. Le site fait passer un reflet
+sur le mot ; ici, sa couleur s'éclaire et s'éteint. Les lecteurs d'écran n'entendent que « Je parcours
+tes souvenirs… ». La police de Claude est propriétaire, d'où JetBrains Mono (OFL).
+
 - **Photos** : `ask` est appelé avec `media: true` ; chaque citation porte ses `media`. Les adresses
   expirent au bout de 10 min : chaque échange garde l'heure de sa réponse (`at`) et, relu plus tard,
   redemande par `get_memory` les seuls souvenirs qui avaient des médias.

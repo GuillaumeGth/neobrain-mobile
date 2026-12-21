@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { setSignedIn as setWidgetSignedIn } from "../../modules/neobrain-widget";
 import { AskBar } from "../components/AskBar";
 import { Constellation, DotsLogo } from "../components/Constellation";
+import { ThinkingWords } from "../components/ThinkingWords";
 import { Toast, useToast } from "../components/Toast";
 import { ErrorLine, Pill } from "../components/ui";
 import { Wave } from "../components/Wave";
@@ -308,7 +309,7 @@ function Searching() {
   return (
     <View style={[s.searching, { marginHorizontal: 20 }]} accessibilityLiveRegion="polite">
       <Constellation width={width - 42} height={200} count={30} seed={11} hot={[4, 9, 17, 22]} />
-      <Text style={s.searchingText}>Je parcours tes souvenirs…</Text>
+      <ThinkingWords label="Je parcours tes souvenirs…" />
     </View>
   );
 }
@@ -532,7 +533,6 @@ const s = StyleSheet.create({
   question: { alignSelf: "flex-end", maxWidth: "80%", marginRight: 20, backgroundColor: C.bubble, borderRadius: 20, borderBottomRightRadius: 6, paddingVertical: 11, paddingHorizontal: 15 },
   questionText: { color: C.ink, fontFamily: F.body, fontSize: 15, lineHeight: 21 },
   searching: { borderRadius: 24, backgroundColor: C.panel, borderWidth: 1, borderColor: C.hair, overflow: "hidden", paddingBottom: 16 },
-  searchingText: { color: C.ink, fontFamily: F.medium, fontSize: 15, paddingHorizontal: 16 },
   failed: { gap: 6 },
   failedText: { color: C.danger, fontFamily: F.body, fontSize: 15 },
   retry: { color: C.voice, fontFamily: F.semi, fontSize: 15 },
