@@ -28,7 +28,7 @@ committe jamais de keystore (`*.jks`, `*.keystore` sont ignorés).
 
 - Code JS/TS seulement : rechargement à chaud en dev ; rebuild pour la release.
 - `app.json`, plugin, dépendance native : `npx expo prebuild --clean` puis `npx expo run:android`.
-  Exemple : les polices Inter et Space Grotesk (plugin `expo-font`, 20 déc. 2026) ne sont dans l’APK qu’après ce prebuild ; sans lui, l’appli retombe sur la police système.
+  Exemple : les polices Inter, Space Grotesk (plugin `expo-font`, 20 déc. 2026) et JetBrains Mono (21 déc.) ne sont dans l’APK qu’après ce prebuild ; sans lui, l’appli retombe sur la police système.
 
 ## Vérifications avant une PR
 

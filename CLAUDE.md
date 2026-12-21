@@ -44,6 +44,7 @@ Réponds et écris (code, commentaires, messages d'erreur, commits, PR) **en fra
 | `src/components/ui.tsx` | Boutons et écran communs |
 | `src/components/Constellation.tsx` | Fond étoilé façon graphe (et logo en points), scintillement coupé si « réduire les animations » |
 | `src/components/AskBar.tsx`, `Wave.tsx` | Barre de question du chat (liseré dégradé), onde dessinée d'un vocal |
+| `src/components/ThinkingWords.tsx` | Mots farfelus pendant que le chat réfléchit (liste dans `src/lib/thinkingWords.ts`, la même que le site) |
 | `src/components/CameraCapture.tsx` | Appareil photo de l'écran photo : viseur, photos récentes en bande, choix multiple |
 | `src/components/Toast.tsx` | Toast discret (3 s, sans bouton) : réseau lent, pas de réseau, souvenir ajouté |
 | `src/components/VoiceNote.tsx` | Vocal partagé (enregistrement, relecture), même parcours que le widget |
@@ -82,7 +83,7 @@ npx expo prebuild --clean        # régénère android/ après un changement d'a
   `EXPO_OFFLINE=1 npx expo install <paquet>`.
 - **Les jetons `sbo_` ne valent que pour `/mcp`** : tout passe par des outils MCP (y compris les
   envois de fichiers, via des URL signées). N'appelle pas les autres routes HTTP de `brain`.
-- **Polices** : Inter (texte) et Space Grotesk (titres) sont **embarquées** par le plugin `expo-font`
+- **Polices** : Inter (texte), Space Grotesk (titres) et JetBrains Mono (mots d'attente du chat) sont **embarquées** par le plugin `expo-font`
   d'`app.json` ; le `fontFamily` est le nom du fichier (`F` de `src/lib/theme.ts`). Pas de
   `fontWeight` avec ces polices : chaque graisse est sa propre famille. Ajouter une graisse = l'ajouter
   au plugin, puis `npx expo prebuild --clean`.
